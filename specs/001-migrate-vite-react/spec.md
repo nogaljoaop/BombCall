@@ -12,7 +12,7 @@
 
 ### User Story 1 - Usar o playbook de estratégias por mapa (Priority: P1)
 
-O jogador abre o app, escolhe um dos 6 mapas na tela inicial (Mirage, Inferno, Nuke, Ancient,
+O jogador abre o app, escolhe um dos 7 mapas na tela inicial (Mirage, Inferno, Dust II, Nuke, Ancient,
 Anubis, Cache) e entra no playbook. Ali alterna entre as abas Bomb A e Bomb B, filtra as
 estratégias por tipo (Todas, Default, Execute, Split, Fake, Contact), seleciona uma estratégia e
 vê no mapa os callouts e o passo a passo de execução, com os usos de utilitários.
@@ -120,7 +120,7 @@ com o app já migrado.
 
 ### Functional Requirements
 
-- **FR-001**: O app MUST oferecer os mesmos 6 mapas do app legado, com o mesmo conteúdo de
+- **FR-001**: O app MUST oferecer os mesmos 7 mapas do app legado, com o mesmo conteúdo de
   estratégias, callouts, passos e dicas de utilitários.
 - **FR-002**: O app MUST manter o fluxo tela inicial → playbook, incluindo slideshow de mapas,
   "Continuar último" e "Entrar no playbook".
@@ -159,7 +159,7 @@ com o app já migrado.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% dos 6 mapas, com todas as suas estratégias e callouts, aparecem no app novo com
+- **SC-001**: 100% dos 7 mapas, com todas as suas estratégias e callouts, aparecem no app novo com
   o mesmo conteúdo do app legado (conferido por comparação lado a lado e por testes).
 - **SC-002**: Um jogador completa o fluxo "escolher mapa → ver estratégia → marcar round → salvar"
   em menos de 1 minuto, igual ao app legado.

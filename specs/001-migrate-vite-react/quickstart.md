@@ -36,7 +36,7 @@ npm run build; npm run preview
 ```
 
 ## Cenários de validação
-1. **Paridade de dados**: `npm test` passa, incluindo o teste que compara os 6 mapas com o HTML
+1. **Paridade de dados**: `npm test` passa, incluindo o teste que compara os 7 mapas com o HTML
    legado (SC-001).
 2. **Fluxo completo**: no Firefox, escolher um mapa, trocar Bomb A/B e filtros, abrir uma
    estratégia, marcar inimigos e mortes de aliados, salvar o round e ver a leitura (SC-002).

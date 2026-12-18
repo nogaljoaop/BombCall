@@ -7,7 +7,7 @@
   "properties": {
     "map": {
       "type": "string",
-      "enum": ["Mirage", "Inferno", "Nuke", "Ancient", "Anubis", "Cache"]
+      "enum": ["Mirage", "Inferno", "Nuke", "Ancient", "Anubis", "Cache", "Dust II"]
     },
     "history": {
       "type": "object",

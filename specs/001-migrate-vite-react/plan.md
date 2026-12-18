@@ -6,7 +6,7 @@
 
 Reescrever o app de arquivo único (`BombCall CS2 - Pro Edition.html`, ~2650 linhas) como um projeto
 Vite + React + TypeScript em vários arquivos, com o mesmo comportamento, visual e armazenamento
-local. Os dados dos 6 mapas são extraídos do HTML legado por um script único (sem digitação
+local. Os dados dos 7 mapas são extraídos do HTML legado por um script único (sem digitação
 manual) e verificados por teste contra o original. Tailwind e a fonte Barlow Semi Condensed são
 empacotados no build, sem nenhuma requisição externa. A lógica (leitura dos últimos rounds,
 marcação e salvamento) vira funções puras testáveis. Testes: Vitest para a lógica e componentes,
@@ -30,7 +30,7 @@ Playwright no Firefox para fluxos, ausência de rede externa e comparação visu
 
 **Constraints**: Offline (zero requisições externas); paridade visual e funcional com o legado; nenhum recurso exclusivo de Chromium
 
-**Scale/Scope**: 6 mapas, 3 abas, ~15 callouts por mapa e 84 estratégias no total (12 por mapa, 24 no Inferno), 1 usuário local
+**Scale/Scope**: 7 mapas, 3 abas, ~9 a 16 callouts por mapa e 84 estratégias no total (12 por mapa), 1 usuário local
 
 ## Constitution Check
 
@@ -87,7 +87,7 @@ frontend/
 │   ├── data/
 │   │   ├── types.ts
 │   │   ├── index.ts                # MAPS e MAP_NAMES
-│   │   └── maps/                   # mirage.ts, inferno.ts, nuke.ts, ancient.ts, anubis.ts, cache.ts
+│   │   └── maps/                   # mirage.ts, inferno.ts, dust2.ts, nuke.ts, ancient.ts, anubis.ts, cache.ts
 │   ├── lib/
 │   │   ├── insight.ts              # computeInsight (leitura dos últimos 3 rounds)
 │   │   ├── round.ts                # marcar, salvar, desfazer, zerar

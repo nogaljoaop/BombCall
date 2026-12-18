@@ -25,12 +25,12 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 **Purpose**: Ambiente e esqueleto do projeto
 
-- [ ] T001 Instalar o Node.js LTS mais recente (`winget install OpenJS.NodeJS.LTS`), reabrir o terminal e confirmar `node --version` e `npm --version` (passo manual do usuário; ver quickstart.md)
-- [ ] T002 Criar `frontend/package.json` com scripts `dev`, `build`, `preview`, `test`, `test:e2e` e as dependências do plan.md, instalando as versões estáveis mais recentes de React, Vite, TypeScript e Vitest e registrando-as em `frontend/README.md`: Tailwind CSS 3.4 com `postcss` e `autoprefixer`, `@fontsource/barlow-semi-condensed`, Testing Library, jsdom e Playwright
-- [ ] T003 [P] Criar `frontend/tsconfig.json` (modo estrito) e `frontend/vite.config.ts` com `base: "./"`, plugin React e configuração do Vitest (jsdom), além de `frontend/postcss.config.js` e `frontend/tailwind.config.js` (Tailwind 3.4)
-- [ ] T004 [P] Criar `frontend/playwright.config.ts` com projeto Firefox, `webServer` rodando `npm run preview` e pasta de capturas de referência
-- [ ] T005 [P] Criar `frontend/index.html` (lang `pt-BR`, mesmo `<title>` e meta viewport do legado, sem `<link>` ou `<script>` externos) e `.gitignore` na raiz ignorando `node_modules/`, `dist/`, `frontend/test-results/` e `frontend/playwright-report/`
-- [ ] T006 Rodar `npm install` e `npx playwright install firefox` em `frontend/` e confirmar que `npm run build` gera um `dist/` vazio sem erros
+- [x] T001 Instalar o Node.js LTS mais recente (`winget install OpenJS.NodeJS.LTS`), reabrir o terminal e confirmar `node --version` e `npm --version` (passo manual do usuário; ver quickstart.md)
+- [x] T002 Criar `frontend/package.json` com scripts `dev`, `build`, `preview`, `test`, `test:e2e` e as dependências do plan.md, instalando as versões estáveis mais recentes de React, Vite, TypeScript e Vitest e registrando-as em `frontend/README.md`: Tailwind CSS 3.4 com `postcss` e `autoprefixer`, `@fontsource/barlow-semi-condensed`, Testing Library, jsdom e Playwright
+- [x] T003 [P] Criar `frontend/tsconfig.json` (modo estrito) e `frontend/vite.config.ts` com `base: "./"`, plugin React e configuração do Vitest (jsdom), além de `frontend/postcss.config.js` e `frontend/tailwind.config.js` (Tailwind 3.4)
+- [x] T004 [P] Criar `frontend/playwright.config.ts` com projeto Firefox, `webServer` rodando `npm run preview` e pasta de capturas de referência
+- [x] T005 [P] Criar `frontend/index.html` (lang `pt-BR`, mesmo `<title>` e meta viewport do legado, sem `<link>` ou `<script>` externos) e `.gitignore` na raiz ignorando `node_modules/`, `dist/`, `frontend/test-results/` e `frontend/playwright-report/`
+- [x] T006 Rodar `npm install` e `npx playwright install firefox` em `frontend/` e confirmar que `npm run build` gera um `dist/` vazio sem erros
 
 ---
 
@@ -40,15 +40,15 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 **⚠️ CRITICAL**: Nenhuma história começa antes desta fase terminar
 
-- [ ] T007 Definir os tipos em `frontend/src/data/types.ts` conforme `data-model.md`: `MapData`, `Callout` (tupla `[id, nome, x, y, zona]`), `Tactic`, `RoundRecord`, `PersistedState` e `UiState`; respeitar as restrições de `data-model.md` `MapData.name` (6 mapas), `Callout.x`, `Callout.y` (0 a 100), `Callout.zona` (t/a/b/m), `Tactic.type` (5 tipos), `Tactic.utils` (S/M/F), `PersistedState.map`, `UiState.screen`, `UiState.tab`, `UiState.filter`, `UiState.markTarget` e `UiState.markAction`
-- [ ] T008 Escrever `frontend/scripts/extract-legacy-data.mjs`: lê `BombCall CS2 - Pro Edition.html`, isola o objeto `MAPS`, avalia-o e gera um módulo tipado por mapa em `frontend/src/data/maps/` (`mirage.ts`, `inferno.ts`, `nuke.ts`, `ancient.ts`, `anubis.ts`, `cache.ts`), preservando `geometry` como texto SVG
-- [ ] T009 Rodar o script de T008 e criar `frontend/src/data/index.ts` exportando `MAPS` e `MAP_NAMES` (mesma ordem do legado)
-- [ ] T010 [P] Teste de paridade em `frontend/tests/unit/data-parity.test.ts`: avalia o `MAPS` direto do HTML legado e compara com `frontend/src/data/index.ts` (6 mapas, 84 estratégias no total, callouts, passos, geometria)
-- [ ] T011 [P] Teste de integridade em `frontend/tests/unit/data-integrity.test.ts`: todo id em `data-model.md` `Tactic.routes` e `Tactic.utils` existe nos callouts do mesmo mapa; `Callout.x` e `Callout.y` ficam entre 0 e 100; `Tactic.type` e `Callout.zona` só têm valores válidos
-- [ ] T012 [P] Migrar os estilos: copiar o bloco `<style>` do legado para `frontend/src/styles/index.css` (variáveis, classes `map-*`, `callout-label`, `badge-num`, `slide-bg`, toast etc., mais as diretivas `@tailwind base; @tailwind components; @tailwind utilities`) e criar `frontend/src/styles/fonts.css` importando os pesos 400 a 800 de `@fontsource/barlow-semi-condensed`
-- [ ] T013 [P] Implementar `frontend/src/lib/storage.ts`: `loadState()` e `saveState()` com a chave `bombcall_cs2_pro_v2`, seguindo `contracts/local-storage.schema.json`; valor ausente, inválido ou mapa desconhecido (`data-model.md` `PersistedState.map`) volta ao padrão (Mirage, histórico vazio); falha ao gravar é ignorada em silêncio
-- [ ] T014 [P] Teste unitário de `storage.ts` em `frontend/tests/unit/storage.test.ts`: JSON corrompido, chave ausente, mapa inexistente, `localStorage` que lança erro e leitura de um valor no formato do legado
-- [ ] T015 Criar `frontend/src/main.tsx` e `frontend/src/App.tsx` (casca mínima que importa os estilos e alterna `home` e `app` via `UiState.screen`) e `frontend/src/state/useBombCallState.ts` com `useReducer` para estado de interface e histórico (sem persistência ainda)
+- [x] T007 Definir os tipos em `frontend/src/data/types.ts` conforme `data-model.md`: `MapData`, `Callout` (tupla `[id, nome, x, y, zona]`), `Tactic`, `RoundRecord`, `PersistedState` e `UiState`; respeitar as restrições de `data-model.md` `MapData.name` (7 mapas), `Callout.x`, `Callout.y` (0 a 100), `Callout.zona` (t/a/b/m), `Tactic.type` (5 tipos), `Tactic.utils` (S/M/F), `PersistedState.map`, `UiState.screen`, `UiState.tab`, `UiState.filter`, `UiState.markTarget` e `UiState.markAction`
+- [x] T008 Escrever `frontend/scripts/extract-legacy-data.mjs`: lê `BombCall CS2 - Pro Edition.html`, isola o objeto `MAPS`, avalia-o e gera um módulo tipado por mapa em `frontend/src/data/maps/` (`mirage.ts`, `inferno.ts`, `dust2.ts`, `nuke.ts`, `ancient.ts`, `anubis.ts`, `cache.ts`), preservando `geometry` como texto SVG
+- [x] T009 Rodar o script de T008 e criar `frontend/src/data/index.ts` exportando `MAPS` e `MAP_NAMES` (mesma ordem do legado)
+- [x] T010 [P] Teste de paridade em `frontend/tests/unit/data-parity.test.ts`: avalia o `MAPS` direto do HTML legado e compara com `frontend/src/data/index.ts` (7 mapas, 84 estratégias no total, callouts, passos, geometria)
+- [x] T011 [P] Teste de integridade em `frontend/tests/unit/data-integrity.test.ts`: todo id em `data-model.md` `Tactic.routes` e `Tactic.utils` existe nos callouts do mesmo mapa; `Callout.x` e `Callout.y` ficam entre 0 e 100; `Tactic.type` e `Callout.zona` só têm valores válidos
+- [x] T012 [P] Migrar os estilos: copiar o bloco `<style>` do legado para `frontend/src/styles/index.css` (variáveis, classes `map-*`, `callout-label`, `badge-num`, `slide-bg`, toast etc., mais as diretivas `@tailwind base; @tailwind components; @tailwind utilities`) e criar `frontend/src/styles/fonts.css` importando os pesos 400 a 800 de `@fontsource/barlow-semi-condensed`
+- [x] T013 [P] Implementar `frontend/src/lib/storage.ts`: `loadState()` e `saveState()` com a chave `bombcall_cs2_pro_v2`, seguindo `contracts/local-storage.schema.json`; valor ausente, inválido ou mapa desconhecido (`data-model.md` `PersistedState.map`) volta ao padrão (Mirage, histórico vazio); falha ao gravar é ignorada em silêncio
+- [x] T014 [P] Teste unitário de `storage.ts` em `frontend/tests/unit/storage.test.ts`: JSON corrompido, chave ausente, mapa inexistente, `localStorage` que lança erro e leitura de um valor no formato do legado
+- [x] T015 Criar `frontend/src/main.tsx` e `frontend/src/App.tsx` (casca mínima que importa os estilos e alterna `home` e `app` via `UiState.screen`) e `frontend/src/state/useBombCallState.ts` com `useReducer` para estado de interface e histórico (sem persistência ainda)
 
 **Checkpoint**: Dados migrados e verificados, estilos e storage prontos
 
@@ -58,7 +58,7 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 **Goal**: Escolher um mapa, navegar por Bomb A/B e filtros e ver estratégia, mapa e passo a passo idênticos ao legado
 
-**Independent Test**: Abrir o app, passar pelos 6 mapas, abas e filtros e conferir que o conteúdo bate com o legado
+**Independent Test**: Abrir o app, passar pelos 7 mapas, abas e filtros e conferir que o conteúdo bate com o legado
 
 ### Tests for User Story 1 ⚠️ (escrever primeiro e ver falhar)
 

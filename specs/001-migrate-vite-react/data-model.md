@@ -6,7 +6,7 @@ com os dados já salvos.
 ## MapData (em `src/data/maps/*.ts`, somente leitura)
 | Campo | Tipo | Descrição |
 |---|---|---|
-| name | string (chave) | Mirage, Inferno, Nuke, Ancient, Anubis, Cache |
+| name | string (chave) | Mirage, Inferno, Dust II, Nuke, Ancient, Anubis, Cache |
 | accent | string (cor) | Cor de destaque do mapa |
 | bgGrad | string (CSS) | Gradiente do fundo no slideshow |
 | desc | string | Descrição curta exibida na grade |
