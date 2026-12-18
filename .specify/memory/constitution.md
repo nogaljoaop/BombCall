@@ -68,4 +68,9 @@ ou ampliação material; PATCH para esclarecimentos e ajustes de texto. Cada pla
 (`/speckit-plan`) MUST verificar conformidade com esta constituição, e qualquer complexidade
 extra MUST ser justificada. O guia de desenvolvimento em execução é a skill `karpathy-guidelines`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
+Os princípios II, III e IV descrevem o produto completo e são entregues por features sucessivas.
+Cada plano MUST registrar, na tabela de Constitution Check, quais requisitos entrega e quais
+adia, indicando a feature que os entregará. Nenhuma feature MAY piorar o estado de conformidade
+existente.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bombcall-local-storage-v2",
+  "title": "BombCall persisted state (localStorage key: bombcall_cs2_pro_v2)",
+  "type": "object",
+  "required": ["map", "history"],
+  "properties": {
+    "map": {
+      "type": "string",
+      "enum": ["Mirage", "Inferno", "Nuke", "Ancient", "Anubis", "Cache"]
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "e": { "$ref": "#/$defs/counts" },
+            "d": { "$ref": "#/$defs/counts" }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}
