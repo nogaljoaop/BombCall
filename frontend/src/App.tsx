@@ -1,18 +1,25 @@
-// Casca mínima: alterna entre a tela inicial e o playbook conforme UiState.screen.
-// As telas reais entram nas histórias de usuário (US1 em diante).
+// Alterna entre a tela inicial e o playbook conforme UiState.screen e liga as ações ao estado.
 import { useBombCallState } from "./state/useBombCallState";
+import HomeScreen from "./components/HomeScreen";
+import AppScreen from "./components/AppScreen";
 
 export default function App() {
-  const [state, dispatch] = useBombCallState();
-  const { screen } = state.ui;
+  const [{ persisted, ui }, dispatch] = useBombCallState();
+
+  if (ui.screen === "home") {
+    return <HomeScreen lastMap={persisted.map} onOpen={(map) => dispatch({ type: "openApp", map })} />;
+  }
 
   return (
-    <main className="max-w-[520px] mx-auto p-5">
-      {screen === "home" ? (
-        <button onClick={() => dispatch({ type: "goto", screen: "app" })}>Entrar no playbook</button>
-      ) : (
-        <button onClick={() => dispatch({ type: "goto", screen: "home" })}>Início</button>
-      )}
-    </main>
+    <AppScreen
+      map={persisted.map}
+      roundCount={(persisted.history[persisted.map] ?? []).length}
+      ui={ui}
+      onHome={() => dispatch({ type: "goHome" })}
+      onSelectMap={(map) => dispatch({ type: "selectMap", map })}
+      onTab={(tab) => dispatch({ type: "setTab", tab })}
+      onFilter={(filter) => dispatch({ type: "setFilter", filter })}
+      onSelectTactic={(index) => dispatch({ type: "selectTactic", index })}
+    />
   );
 }

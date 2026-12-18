@@ -62,16 +62,16 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 ### Tests for User Story 1 ⚠️ (escrever primeiro e ver falhar)
 
-- [ ] T016 [P] [US1] Teste de componente em `frontend/tests/component/playbook.test.tsx`: escolher mapa na grade abre o playbook na aba Bomb A; trocar para Bomb B e aplicar filtro mostra só as estratégias correspondentes e seleciona a primeira; escolher estratégia atualiza o passo a passo; trocar de mapa reinicia filtro e seleção
+- [x] T016 [P] [US1] Teste de componente em `frontend/tests/component/playbook.test.tsx`: escolher mapa na grade abre o playbook na aba Bomb A; trocar para Bomb B e aplicar filtro mostra só as estratégias correspondentes e seleciona a primeira; escolher estratégia atualiza o passo a passo; trocar de mapa reinicia filtro e seleção
 
 ### Implementation for User Story 1
 
-- [ ] T017 [P] [US1] Criar `frontend/src/components/MapSelector.tsx` e `frontend/src/components/TabNav.tsx` (abas Bomb A, Bomb B e Fim do Round, mesmos textos e estilos do legado; usar `<button>`)
-- [ ] T018 [P] [US1] Criar `frontend/src/components/TacticalMap.tsx`: SVG 0–100 com `geometry` via `dangerouslySetInnerHTML` (conteúdo estático empacotado, ver research.md item 3), callouts, rotas conforme `data-model.md` `Tactic.routes` e utilitários (S = smoke, M = molotov, F = flash) da estratégia selecionada, exatamente como o legado
-- [ ] T019 [P] [US1] Criar `frontend/src/components/TacticList.tsx` com os filtros (`UiState.filter`: Todas, Default, Execute, Split, Fake, Contact) e a lista de estratégias por aba (`Tactic.type`, `Tactic.name`, `Tactic.meta`)
-- [ ] T020 [P] [US1] Criar `frontend/src/components/TacticDetail.tsx` ("Execução Passo a Passo" com `Tactic.steps` e legenda de utilitários)
-- [ ] T021 [US1] Criar `frontend/src/components/HomeScreen.tsx` básico (título, grade de mapas com `MapData.desc`, botão "Entrar no playbook") e `frontend/src/components/AppScreen.tsx` (topo com "Início", seletor de mapas, abas, mapa, lista e detalhe)
-- [ ] T022 [US1] Ligar tudo em `frontend/src/App.tsx` e `useBombCallState.ts`: escolha de mapa, troca de aba, filtro, estratégia selecionada, e reset de filtro, seleção e marcações ao trocar de mapa (ver "Trocar mapa" em data-model.md)
+- [x] T017 [P] [US1] Criar `frontend/src/components/MapSelector.tsx` e `frontend/src/components/TabNav.tsx` (abas Bomb A, Bomb B e Fim do Round, mesmos textos e estilos do legado; usar `<button>`)
+- [x] T018 [P] [US1] Criar `frontend/src/components/TacticalMap.tsx`: SVG 0–100 com `geometry` via `dangerouslySetInnerHTML` (conteúdo estático empacotado, ver research.md item 3), callouts, rotas conforme `data-model.md` `Tactic.routes` e utilitários (S = smoke, M = molotov, F = flash) da estratégia selecionada, exatamente como o legado
+- [x] T019 [P] [US1] Criar `frontend/src/components/TacticList.tsx` com os filtros (`UiState.filter`: Todas, Default, Execute, Split, Fake, Contact) e a lista de estratégias por aba (`Tactic.type`, `Tactic.name`, `Tactic.meta`)
+- [x] T020 [P] [US1] Criar `frontend/src/components/TacticDetail.tsx` ("Execução Passo a Passo" com `Tactic.steps` e legenda de utilitários)
+- [x] T021 [US1] Criar `frontend/src/components/HomeScreen.tsx` básico (título, grade de mapas com `MapData.desc`, botão "Entrar no playbook") e `frontend/src/components/AppScreen.tsx` (topo com "Início", seletor de mapas, abas, mapa, lista e detalhe)
+- [x] T022 [US1] Ligar tudo em `frontend/src/App.tsx` e `useBombCallState.ts`: escolha de mapa, troca de aba, filtro, estratégia selecionada, e reset de filtro, seleção e marcações ao trocar de mapa (ver "Trocar mapa" em data-model.md)
 
 **Checkpoint**: US1 funcional e testável sozinha (MVP)
 
