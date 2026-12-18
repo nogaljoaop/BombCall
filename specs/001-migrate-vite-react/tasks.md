@@ -131,15 +131,15 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T037 [P] [US4] E2E de rede em `frontend/tests/e2e/network.spec.ts`: percorrer todos os fluxos e falhar se qualquer requisição sair do servidor local; repetir com o contexto offline
-- [ ] T038 [P] [US4] E2E de fluxo completo em `frontend/tests/e2e/flow.spec.ts` (Firefox): escolher mapa, trocar abas e filtros, marcar, salvar, recarregar e conferir histórico
-- [ ] T039 [P] [US4] E2E de desempenho em `frontend/tests/e2e/performance.spec.ts` (Firefox): medir a troca de mapa e de aba e falhar se passar de 100 ms (SC-005)
-- [ ] T040 [P] [US4] E2E visual em `frontend/tests/e2e/visual.spec.ts`: comparar cada mapa nas abas Bomb A, Bomb B e Fim do Round com as capturas de referência em `frontend/tests/e2e/baseline/`, tiradas uma vez do HTML legado com internet (ele depende de CDN para renderizar) e versionadas, com tolerância pequena
+- [x] T037 [P] [US4] E2E de rede em `frontend/tests/e2e/network.spec.ts`: percorrer todos os fluxos e falhar se qualquer requisição sair do servidor local; repetir com o contexto offline
+- [x] T038 [P] [US4] E2E de fluxo completo em `frontend/tests/e2e/flow.spec.ts` (Firefox): escolher mapa, trocar abas e filtros, marcar, salvar, recarregar e conferir histórico
+- [x] T039 [P] [US4] E2E de desempenho em `frontend/tests/e2e/performance.spec.ts` (Firefox): medir a troca de mapa e de aba e falhar se passar de 100 ms (SC-005)
+- [x] T040 [P] [US4] E2E visual em `frontend/tests/e2e/visual.spec.ts`: comparar cada mapa nas abas Bomb A, Bomb B e Fim do Round com as capturas de referência em `frontend/tests/e2e/baseline/`, tiradas uma vez do HTML legado com internet (ele depende de CDN para renderizar) e versionadas, com tolerância pequena
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Corrigir qualquer diferença apontada por T037 a T040 (fonte, estilos, espaçamentos) em `frontend/src/styles/index.css` e nos componentes, sem alterar o legado
-- [ ] T042 [US4] Verificar o tamanho do build (meta: menos de 500 KB gzip, incluindo a fonte) e confirmar em `frontend/dist/` que não há referência a domínios externos
+- [x] T041 [US4] Corrigir qualquer diferença apontada por T037 a T040 (fonte, estilos, espaçamentos) em `frontend/src/styles/index.css` e nos componentes, sem alterar o legado
+- [x] T042 [US4] Verificar o tamanho do build (meta: menos de 500 KB gzip, incluindo a fonte) e confirmar em `frontend/dist/` que não há referência a domínios externos
 
 **Checkpoint**: Todas as histórias validadas
 
@@ -147,10 +147,10 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T043 [P] Escrever `frontend/README.md` (como rodar, testar e gerar o build, versões instaladas, estrutura de pastas e como copiar o histórico do app antigo pelo console do navegador, já que o armazenamento é separado por origem) e criar o `README.md` da raiz, mantendo o aviso de que o HTML legado é só referência
-- [ ] T044 Revisar comentários do código novo (cada módulo e função não trivial explicados) e remover código morto introduzido pela migração
-- [ ] T045 Rodar a validação completa do `specs/001-migrate-vite-react/quickstart.md` (`npm test`, `npm run test:e2e`, `npm run build; npm run preview`) e registrar o resultado
-- [ ] T046 Conferir os critérios SC-001 a SC-006 da spec e marcar divergências restantes como defeitos
+- [x] T043 [P] Escrever `frontend/README.md` (como rodar, testar e gerar o build, versões instaladas, estrutura de pastas e como copiar o histórico do app antigo pelo console do navegador, já que o armazenamento é separado por origem) e criar o `README.md` da raiz, mantendo o aviso de que o HTML legado é só referência
+- [x] T044 Revisar comentários do código novo (cada módulo e função não trivial explicados) e remover código morto introduzido pela migração
+- [x] T045 Rodar a validação completa do `specs/001-migrate-vite-react/quickstart.md` (`npm test`, `npm run test:e2e`, `npm run build; npm run preview`) e registrar o resultado
+- [x] T046 Conferir os critérios SC-001 a SC-006 da spec e marcar divergências restantes como defeitos
 
 ---
 
