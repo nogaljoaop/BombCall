@@ -1,8 +1,11 @@
 // Playbook: topo, seletor de mapas, abas, mapa tático, lista e detalhe da estratégia.
-// A aba Fim do Round (painel, marcações) é implementada na US2.
+// A aba Fim do Round mostra o RoundPanel; as demais, lista, detalhe e a leitura do jogo.
 import { MAPS } from "../data";
 import { getFilteredTactics } from "../lib/tactics";
-import type { Filter, MapName, Tab, UiState } from "../data/types";
+import { computeInsight } from "../lib/insight";
+import type { Filter, MapName, MarkAction, MarkTarget, RoundRecord, Tab, UiState } from "../data/types";
+import InsightCard from "./InsightCard";
+import RoundPanel from "./RoundPanel";
 import MapSelector from "./MapSelector";
 import TabNav from "./TabNav";
 import TacticalMap from "./TacticalMap";
@@ -11,21 +14,28 @@ import TacticDetail from "./TacticDetail";
 
 interface Props {
   map: MapName;
-  roundCount: number;
+  history: RoundRecord[];
   ui: UiState;
   onHome: () => void;
   onSelectMap: (name: MapName) => void;
   onTab: (tab: Tab) => void;
   onFilter: (filter: Filter) => void;
   onSelectTactic: (index: number) => void;
+  onMarkTarget: (t: MarkTarget) => void;
+  onMarkAction: (a: MarkAction) => void;
+  onMark: (id: string) => void;
+  onSave: () => void;
+  onUndo: () => void;
+  onReset: () => void;
 }
 
-export default function AppScreen({ map, roundCount, ui, onHome, onSelectMap, onTab, onFilter, onSelectTactic }: Props) {
+export default function AppScreen({ map, history, ui, onHome, onSelectMap, onTab, onFilter, onSelectTactic, onMarkTarget, onMarkAction, onMark, onSave, onUndo, onReset }: Props) {
   const data = MAPS[map];
   const isEnd = ui.tab === "E";
   const filtered = getFilteredTactics(data, ui.tab, ui.filter);
   const activeIdx = Math.min(ui.selectedTactic, Math.max(0, filtered.length - 1));
   const tactic = filtered[activeIdx];
+  const insight = computeInsight(data, history);
 
   return (
     <div className="min-h-screen w-full max-w-[520px] mx-auto px-3 pb-10 pt-2">
@@ -46,7 +56,7 @@ export default function AppScreen({ map, roundCount, ui, onHome, onSelectMap, on
           <div className="text-[11px] font-bold text-[#8fa3b8] uppercase tracking-wider leading-tight">{map}</div>
         </div>
         <div className="px-2.5 py-1.5 rounded-lg bg-[#16222f] border border-[#2a3d52] text-xs font-bold text-[#f0b638]">
-          {roundCount} rds
+          {history.length} rds
         </div>
       </header>
 
@@ -54,7 +64,15 @@ export default function AppScreen({ map, roundCount, ui, onHome, onSelectMap, on
       <TabNav tab={ui.tab} onSelect={onTab} />
 
       <div className="relative mb-2.5">
-        <TacticalMap map={data} tactic={isEnd ? undefined : tactic} />
+        <TacticalMap
+          map={data}
+          tactic={isEnd ? undefined : tactic}
+          isEnd={isEnd}
+          history={history}
+          curEnemy={ui.curEnemy}
+          curAlly={ui.curAlly}
+          onMark={onMark}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2 mt-1.5 px-2 py-1.5 rounded-lg bg-[#16222f]/90 border border-[#2a3d52] text-[11px] font-semibold text-[#b8cadb]">
           {isEnd ? (
             <>
@@ -80,10 +98,23 @@ export default function AppScreen({ map, roundCount, ui, onHome, onSelectMap, on
         </div>
       </div>
 
-      {!isEnd && (
+      {isEnd ? (
+        <RoundPanel
+          target={ui.markTarget}
+          action={ui.markAction}
+          armedReset={ui.armedReset}
+          insight={insight}
+          onTarget={onMarkTarget}
+          onAction={onMarkAction}
+          onSave={onSave}
+          onUndo={onUndo}
+          onReset={onReset}
+        />
+      ) : (
         <main>
           <TacticList tactics={filtered} filter={ui.filter} activeIdx={activeIdx} onFilter={onFilter} onSelect={onSelectTactic} />
           {tactic && <TacticDetail tactic={tactic} />}
+          <InsightCard insight={insight} />
         </main>
       )}
     </div>

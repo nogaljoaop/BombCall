@@ -2,7 +2,8 @@
 // Persistência em localStorage é ligada na tarefa T035; por ora só em memória.
 import { useReducer } from "react";
 import { MAPS } from "../data";
-import type { Filter, MapName, PersistedState, Tab, UiState } from "../data/types";
+import type { Filter, MapName, MarkAction, MarkTarget, PersistedState, Tab, UiState } from "../data/types";
+import { markCallout } from "../lib/round";
 import { defaultState } from "../lib/storage";
 
 export interface AppState {
@@ -17,7 +18,15 @@ export type Action =
   | { type: "selectMap"; map: MapName }
   | { type: "setTab"; tab: Tab }
   | { type: "setFilter"; filter: Filter }
-  | { type: "selectTactic"; index: number };
+  | { type: "selectTactic"; index: number }
+  | { type: "setMarkTarget"; target: MarkTarget }
+  | { type: "setMarkAction"; action: MarkAction }
+  /** Marca um callout (só vale na aba Fim do Round). */
+  | { type: "mark"; id: string }
+  | { type: "saveRound" }
+  | { type: "undoRound" }
+  /** Primeiro toque arma o reset; o segundo apaga o histórico do mapa. */
+  | { type: "resetHistory" };
 
 /** Estado inicial de interface (mesmos valores do legado). */
 export const initialUi = (): UiState => ({
@@ -59,6 +68,39 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, ui: { ...state.ui, filter: action.filter, selectedTactic: 0 } };
     case "selectTactic":
       return { ...state, ui: { ...state.ui, selectedTactic: action.index } };
+    case "setMarkTarget":
+      return { ...state, ui: { ...state.ui, markTarget: action.target } };
+    case "setMarkAction":
+      return { ...state, ui: { ...state.ui, markAction: action.action } };
+    case "mark": {
+      if (state.ui.tab !== "E") return state;
+      const key = state.ui.markTarget === "enemy" ? "curEnemy" : "curAlly";
+      return { ...state, ui: { ...state.ui, [key]: markCallout(state.ui[key], action.id, state.ui.markAction) } };
+    }
+    case "saveRound": {
+      const { map } = state.persisted;
+      const rounds = [...(state.persisted.history[map] ?? []), { e: { ...state.ui.curEnemy }, d: { ...state.ui.curAlly } }];
+      return {
+        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: rounds } },
+        ui: { ...state.ui, curEnemy: {}, curAlly: {}, tab: "A", selectedTactic: 0, armedReset: false },
+      };
+    }
+    case "undoRound": {
+      const { map } = state.persisted;
+      const rounds = (state.persisted.history[map] ?? []).slice(0, -1);
+      return {
+        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: rounds } },
+        ui: { ...state.ui, armedReset: false },
+      };
+    }
+    case "resetHistory": {
+      if (!state.ui.armedReset) return { ...state, ui: { ...state.ui, armedReset: true } };
+      const { map } = state.persisted;
+      return {
+        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: [] } },
+        ui: { ...state.ui, curEnemy: {}, curAlly: {}, armedReset: false },
+      };
+    }
     default:
       return state;
   }

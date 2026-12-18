@@ -1,6 +1,8 @@
 // Mapa tático em SVG (coordenadas 0–100): geometria, rotas e utilitários da estratégia
-// selecionada e os callouts. As marcações de round entram na US2 (T030).
-import type { MapData, Tactic } from "../data/types";
+// selecionada e os callouts com pontos duplos (vermelho = inimigo, azul = aliado morto).
+// Na aba Fim do Round os pontos mostram o round atual e viram botões; nas demais, a soma dos
+// últimos 3 rounds salvos.
+import type { Counts, MapData, RoundRecord, Tactic } from "../data/types";
 
 /** Cores dos utilitários: S = smoke, M = molotov, F = flash. */
 const UTIL_COLOR = { S: "#cbd5e1", M: "#f97316", F: "#facc15" } as const;
@@ -9,9 +11,17 @@ interface Props {
   map: MapData;
   /** Estratégia cujas rotas e utilitários são desenhados; ausente na aba Fim do Round. */
   tactic?: Tactic;
+  /** Aba Fim do Round: callouts clicáveis, com as marcações atuais. */
+  isEnd?: boolean;
+  /** Histórico do mapa (só os 3 últimos rounds entram fora da aba Fim do Round). */
+  history?: RoundRecord[];
+  curEnemy?: Counts;
+  curAlly?: Counts;
+  onMark?: (id: string) => void;
 }
 
-export default function TacticalMap({ map, tactic }: Props) {
+export default function TacticalMap({ map, tactic, isEnd = false, history = [], curEnemy = {}, curAlly = {}, onMark }: Props) {
+  const last3 = history.slice(-3);
   const byId = new Map(map.callouts.map((c) => [c[0], c]));
 
   return (
@@ -76,16 +86,47 @@ export default function TacticalMap({ map, tactic }: Props) {
         );
       })}
 
-      {map.callouts.map(([id, name, x, y]) => (
-        <g key={id} data-callout={id} style={{ cursor: "default" }}>
-          {/* Hitbox invisível grande para toque fácil no celular */}
-          <circle cx={x} cy={y} r="6.8" fill="transparent" />
-          <circle cx={x} cy={y} r="1.45" fill="#70879e" stroke="#0d141c" strokeWidth="0.4" />
-          <text x={x} y={y + 5.2} className="callout-label">
-            {name}
-          </text>
-        </g>
-      ))}
+      {map.callouts.map(([id, name, x, y]) => {
+        const enemy = isEnd ? (curEnemy[id] ?? 0) : last3.reduce((a, r) => a + (r.e?.[id] ?? 0), 0);
+        const ally = isEnd ? (curAlly[id] ?? 0) : last3.reduce((a, r) => a + (r.d?.[id] ?? 0), 0);
+        // Fora da aba Fim do Round o callout é só visual; nela vira botão (teclado e leitor de tela).
+        const a11y = isEnd
+          ? {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": `${name}: ${enemy} inimigo(s), ${ally} aliado(s) morto(s)`,
+              onClick: () => onMark?.(id),
+              onKeyDown: (e: React.KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onMark?.(id);
+                }
+              },
+            }
+          : {};
+        return (
+          <g key={id} data-callout={id} style={{ cursor: isEnd ? "pointer" : "default" }} {...a11y}>
+            {/* Hitbox invisível grande para toque fácil no celular */}
+            <circle cx={x} cy={y} r="6.8" fill="transparent" />
+            <circle cx={x} cy={y} r="1.45" fill="#70879e" stroke="#0d141c" strokeWidth="0.4" />
+            {(enemy > 0 || isEnd) && (
+              <>
+                <circle cx={x - 2.6} cy={y} r={enemy > 0 ? 2.45 : 1.7} fill={enemy > 0 ? "#ff4d4f" : "rgba(255,77,79,0.22)"} stroke="#0d141c" strokeWidth="0.4" />
+                {enemy > 0 && <text x={x - 2.6} y={y} className="badge-num">{enemy}</text>}
+              </>
+            )}
+            {(ally > 0 || isEnd) && (
+              <>
+                <circle cx={x + 2.6} cy={y} r={ally > 0 ? 2.45 : 1.7} fill={ally > 0 ? "#3b82f6" : "rgba(59,130,246,0.22)"} stroke="#0d141c" strokeWidth="0.4" />
+                {ally > 0 && <text x={x + 2.6} y={y} className="badge-num">{ally}</text>}
+              </>
+            )}
+            <text x={x} y={y + 5.2} className="callout-label">
+              {name}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

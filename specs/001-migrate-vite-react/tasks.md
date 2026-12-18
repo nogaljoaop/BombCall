@@ -85,19 +85,19 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T023 [P] [US2] Teste unitário de `computeInsight` em `frontend/tests/unit/insight.test.ts`: sem histórico ("Sem dados ainda"), site A mais fraco, site B mais fraco, empate, ponto crítico de mortes de aliados e uso só dos últimos 3 rounds; textos idênticos ao legado
-- [ ] T024 [P] [US2] Teste unitário de `round.ts` em `frontend/tests/unit/round.test.ts`: soma e subtração por callout sem passar de 0, salvar empilha e limpa marcações, desfazer remove o último, zerar exige confirmação em dois passos
-- [ ] T025 [P] [US2] Teste de componente em `frontend/tests/component/round.test.tsx`: tocar em callout fora da aba Fim do Round não altera nada; fluxo de marcar, salvar, desfazer e zerar com a leitura atualizada; marcar um callout usando só o teclado (Tab e Enter/Espaço) e conferir `aria-label` com nome e contagens
+- [x] T023 [P] [US2] Teste unitário de `computeInsight` em `frontend/tests/unit/insight.test.ts`: sem histórico ("Sem dados ainda"), site A mais fraco, site B mais fraco, empate, ponto crítico de mortes de aliados e uso só dos últimos 3 rounds; textos idênticos ao legado
+- [x] T024 [P] [US2] Teste unitário de `round.ts` em `frontend/tests/unit/round.test.ts`: soma e subtração por callout sem passar de 0, salvar empilha e limpa marcações, desfazer remove o último, zerar exige confirmação em dois passos
+- [x] T025 [P] [US2] Teste de componente em `frontend/tests/component/round.test.tsx`: tocar em callout fora da aba Fim do Round não altera nada; fluxo de marcar, salvar, desfazer e zerar com a leitura atualizada; marcar um callout usando só o teclado (Tab e Enter/Espaço) e conferir `aria-label` com nome e contagens
 
 ### Implementation for User Story 2
 
-- [ ] T026 [P] [US2] Implementar `frontend/src/lib/insight.ts` com `computeInsight` (mesmas regras e textos do legado, usando `RoundRecord.e`, `RoundRecord.d` e `Callout.zona` de `data-model.md`)
-- [ ] T027 [P] [US2] Implementar `frontend/src/lib/round.ts`: marcar, salvar, desfazer e zerar sobre `RoundRecord.e`, `RoundRecord.d` e `PersistedState.history` (contagem nunca abaixo de 0; sem limite de 5 mortos por time, que é feature futura)
-- [ ] T028 [P] [US2] Criar `frontend/src/components/InsightCard.tsx` e `frontend/src/components/Toast.tsx` (mensagem por 2 segundos como no legado)
-- [ ] T029 [US2] Criar `frontend/src/components/RoundPanel.tsx`: alvo (`UiState.markTarget`: inimigo/aliado), ação (`UiState.markAction`: adicionar/remover), botões salvar, desfazer e zerar com `armedReset`
-- [ ] T030 [US2] Estender `TacticalMap.tsx` com os pontos duplos por callout (vermelho = inimigo, azul = aliado, contadores, últimos 3 rounds fora da aba Fim do Round e marcações atuais dentro dela) e o clique em callout só na aba Fim do Round
-- [ ] T031 [US2] Tornar os pontos de `TacticalMap.tsx` operáveis por teclado e leitor de tela (`role="button"`, `tabindex="0"`, `aria-label` com o nome do callout e as contagens, ativação por Enter/Espaço), sem alterar o visual (constitution IV)
-- [ ] T032 [US2] Ligar `RoundPanel`, `InsightCard` e `Toast` ao estado em `useBombCallState.ts` e `AppScreen.tsx`
+- [x] T026 [P] [US2] Implementar `frontend/src/lib/insight.ts` com `computeInsight` (mesmas regras e textos do legado, usando `RoundRecord.e`, `RoundRecord.d` e `Callout.zona` de `data-model.md`)
+- [x] T027 [P] [US2] Implementar `frontend/src/lib/round.ts` (marcar, com teto de 5 por callout por paridade com o legado) e, no reducer, salvar, desfazer e zerar sobre `RoundRecord.e`, `RoundRecord.d` e `PersistedState.history` (contagem nunca abaixo de 0; sem limite de 5 mortos por time, que é feature futura)
+- [x] T028 [P] [US2] Criar `frontend/src/components/InsightCard.tsx` e `frontend/src/components/Toast.tsx` (mensagem por 2 segundos como no legado)
+- [x] T029 [US2] Criar `frontend/src/components/RoundPanel.tsx`: alvo (`UiState.markTarget`: inimigo/aliado), ação (`UiState.markAction`: adicionar/remover), botões salvar, desfazer e zerar com `armedReset`
+- [x] T030 [US2] Estender `TacticalMap.tsx` com os pontos duplos por callout (vermelho = inimigo, azul = aliado, contadores, últimos 3 rounds fora da aba Fim do Round e marcações atuais dentro dela) e o clique em callout só na aba Fim do Round
+- [x] T031 [US2] Tornar os pontos de `TacticalMap.tsx` operáveis por teclado e leitor de tela (`role="button"`, `tabindex="0"`, `aria-label` com o nome do callout e as contagens, ativação por Enter/Espaço), sem alterar o visual (constitution IV)
+- [x] T032 [US2] Ligar `RoundPanel`, `InsightCard` e `Toast` ao estado em `useBombCallState.ts` e `AppScreen.tsx`
 
 **Checkpoint**: US1 e US2 funcionam, ainda sem persistência
 
