@@ -111,13 +111,13 @@ description: "Lista de tarefas da migração do BombCall para Vite + React"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T033 [P] [US3] Teste de componente em `frontend/tests/component/persistence.test.tsx`: salvar round, remontar o app e ver o mesmo mapa e histórico; `localStorage` indisponível não quebra o app
-- [ ] T034 [P] [US3] Teste de compatibilidade em `frontend/tests/unit/legacy-compat.test.ts`: um valor gravado pelo app legado (chave `bombcall_cs2_pro_v2`) é lido sem perda e validado contra `contracts/local-storage.schema.json`
+- [x] T033 [P] [US3] Teste de componente em `frontend/tests/component/persistence.test.tsx`: salvar round, remontar o app e ver o mesmo mapa e histórico; `localStorage` indisponível não quebra o app
+- [x] T034 [P] [US3] Teste de compatibilidade em `frontend/tests/unit/legacy-compat.test.ts`: um valor gravado pelo app legado (chave `bombcall_cs2_pro_v2`) é lido sem perda e validado contra `contracts/local-storage.schema.json`
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] Ligar `storage.ts` ao `useBombCallState.ts`: carregar no início e gravar a cada mudança de `PersistedState.map` e `PersistedState.history`
-- [ ] T036 [US3] Completar `HomeScreen.tsx`: slideshow de fundo com os mapas (`MapData.bgGrad` e `geometry`), indicador "Mapa em destaque", botão "Continuar último" e rodapé de créditos como no legado
+- [x] T035 [US3] Ligar `storage.ts` ao `useBombCallState.ts`: carregar no início e gravar a cada mudança de `PersistedState.map` e `PersistedState.history`
+- [x] T036 [US3] Completar `HomeScreen.tsx`: slideshow de fundo com os mapas (`MapData.bgGrad` e `geometry`), indicador "Mapa em destaque", botão "Continuar último" e rodapé de créditos como no legado
 
 **Checkpoint**: US1 a US3 funcionam e os dados sobrevivem a recarregar
 

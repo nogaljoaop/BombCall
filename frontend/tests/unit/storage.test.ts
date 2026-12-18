@@ -53,3 +53,10 @@ describe("saveState", () => {
     expect(() => saveState(defaultState())).not.toThrow();
   });
 });
+
+describe("storage: dados corrompidos e gravação (revisão da fase 5)", () => {
+  it("descarta histórico de mapa que não seja lista e mantém o resto", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Mirage", history: { Mirage: "x", Nuke: [{ e: {}, d: {} }] } }));
+    expect(loadState()).toEqual({ map: "Mirage", history: { Nuke: [{ e: {}, d: {} }] } });
+  });
+});

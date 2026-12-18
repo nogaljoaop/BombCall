@@ -1,5 +1,5 @@
 // Alterna entre a tela inicial e o playbook conforme UiState.screen e liga as ações ao estado.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBombCallState } from "./state/useBombCallState";
 import HomeScreen from "./components/HomeScreen";
 import AppScreen from "./components/AppScreen";
@@ -16,10 +16,12 @@ export default function App() {
     timer.current = setTimeout(() => setToast((t) => ({ ...t, visible: false })), 2000);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Estável entre renders para não reiniciar o intervalo do slideshow.
+  const nextSlide = useCallback(() => dispatch({ type: "nextSlide" }), [dispatch]);
   const history = persisted.history[persisted.map] ?? [];
 
   if (ui.screen === "home") {
-    return <HomeScreen lastMap={persisted.map} onOpen={(map) => dispatch({ type: "openApp", map })} />;
+    return <HomeScreen lastMap={persisted.map} slideIdx={ui.slideIdx} onNextSlide={nextSlide} onOpen={(map) => dispatch({ type: "openApp", map })} />;
   }
 
   return (

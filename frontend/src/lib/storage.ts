@@ -16,7 +16,9 @@ export function loadState(): PersistedState {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
     if (saved && typeof saved.map === "string" && Object.hasOwn(MAPS, saved.map)) {
-      const history = saved.history && typeof saved.history === "object" && !Array.isArray(saved.history) ? saved.history : {};
+      const raw = saved.history && typeof saved.history === "object" && !Array.isArray(saved.history) ? saved.history : {};
+      // Descarta mapas cujo histórico não seja uma lista (dado corrompido), mantendo o resto.
+      const history = Object.fromEntries(Object.entries(raw).filter(([, v]) => Array.isArray(v)));
       return { map: saved.map as MapName, history };
     }
   } catch {

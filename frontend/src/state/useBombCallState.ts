@@ -1,10 +1,10 @@
 // Estado da aplicação: estado persistido (map, history) + estado de interface, via useReducer.
-// Persistência em localStorage é ligada na tarefa T035; por ora só em memória.
-import { useReducer } from "react";
+// O mapa e o histórico são carregados do localStorage no início e gravados a cada mudança.
+import { useEffect, useReducer, useRef } from "react";
 import { MAPS } from "../data";
 import type { Filter, MapName, MarkAction, MarkTarget, PersistedState, Tab, UiState } from "../data/types";
 import { markCallout } from "../lib/round";
-import { defaultState } from "../lib/storage";
+import { defaultState, loadState, saveState } from "../lib/storage";
 
 export interface AppState {
   persisted: PersistedState;
@@ -26,7 +26,9 @@ export type Action =
   | { type: "saveRound" }
   | { type: "undoRound" }
   /** Primeiro toque arma o reset; o segundo apaga o histórico do mapa. */
-  | { type: "resetHistory" };
+  | { type: "resetHistory" }
+  /** Avança o mapa em destaque do slideshow da tela inicial. */
+  | { type: "nextSlide" };
 
 /** Estado inicial de interface (mesmos valores do legado). */
 export const initialUi = (): UiState => ({
@@ -101,11 +103,24 @@ export function reducer(state: AppState, action: Action): AppState {
         ui: { ...state.ui, curEnemy: {}, curAlly: {}, armedReset: false },
       };
     }
+    case "nextSlide":
+      return { ...state, ui: { ...state.ui, slideIdx: (state.ui.slideIdx + 1) % Object.keys(MAPS).length } };
     default:
       return state;
   }
 }
 
+/** Estado inicial do app: mapa e histórico vêm do localStorage (ou do padrão). */
+const loadInitialState = (): AppState => ({ persisted: loadState(), ui: initialUi() });
+
 export function useBombCallState() {
-  return useReducer(reducer, undefined, initialState);
+  const result = useReducer(reducer, undefined, loadInitialState);
+  const persisted = result[0].persisted;
+  const initial = useRef(persisted);
+  // Grava só quando mapa ou histórico mudam; não grava na montagem, para não sobrescrever
+  // um valor salvo que foi rejeitado na leitura sem o usuário ter feito nada.
+  useEffect(() => {
+    if (persisted !== initial.current) saveState(persisted);
+  }, [persisted]);
+  return result;
 }
