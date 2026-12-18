@@ -27,7 +27,8 @@ for (const offline of [false, true]) {
       // data:/blob: não saem da máquina; o resto precisa ser do servidor local.
       if (!url.startsWith(ORIGIN) && !url.startsWith("data:") && !url.startsWith("blob:")) externas.push(url);
     });
-    // Carrega uma vez com rede para o preview servir, depois corta a rede (qualquer requisição externa seria registrada acima).
+    // Corta a rede depois de carregar. O Playwright mantém localhost acessível, então este caso prova
+    // que nada sai para fora, não que o app funciona sem servidor.
     if (offline) {
       await page.goto("/");
       await context.setOffline(true);
