@@ -48,6 +48,14 @@ describe("playbook", () => {
     expect(screen.getByText(getTactics(MAPS.Cache, "TR", "A")[0].steps[0])).toBeInTheDocument();
   });
 
+  it("informa que é projeto de fã, em todos os modos", async () => {
+    const { click } = open();
+    for (const mode of ["Registrar round", "Estatísticas", "Estratégias"]) {
+      await click(mode);
+      expect(screen.getByText(/sem vínculo com a Valve/)).toBeInTheDocument();
+    }
+  });
+
   it("não tem marca d'água nem créditos do rascunho", () => {
     open();
     expect(document.body.textContent).not.toMatch(/gemini|criado por|pro edition/i);

@@ -10,7 +10,7 @@
 - **Armazenamento**: mesma chave `bombcall_cs2_pro_v2`, só com campos opcionais novos
   (`contracts/local-storage.schema.json`), então o histórico antigo continua válido.
 
-## Constitution Check (1.2.0)
+## Constitution Check (1.3.0)
 
 | Princípio | Situação |
 |---|---|
@@ -18,7 +18,7 @@
 | II. Offline e PWA | Offline atende; PWA instalável adiado |
 | III. Dados | Adiado: segue em `localStorage` até existir o backend |
 | IV. Interface | Visual novo depende da emenda 1.2.0 (falta o ok do segundo sócio); inglês adiado; acessibilidade atende |
-| IV. Artes da Valve | Só contornos simplificados derivados do radar. **Rever antes de publicar ou vender** |
+| IV. Artes da Valve | Só contornos simplificados derivados do radar. Site de demonstração com aviso de projeto de fã. **Rever antes de vender** |
 | V. Firefox | Atende (E2E no Firefox) |
 | VI. Qualidade | Testes, comentários e revisão pelo `revisor-senior` |
 | VII. Licença | Archivo é OFL; demais dependências MIT/Apache |

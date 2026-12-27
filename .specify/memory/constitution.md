@@ -18,8 +18,9 @@ Aplicativos nativos para celular estão fora do escopo; o caminho para celular �
 O aplicativo MUST funcionar totalmente offline e MUST ser instalável como PWA. Rounds salvos
 sem conexão MUST ser guardados no dispositivo e sincronizados com o backend quando ele estiver
 acessível. Na fase inicial, frontend, backend Rust e Postgres MUST rodar localmente, na máquina
-de desenvolvimento; nenhum site ou banco de dados MUST ser publicado online sem emenda a esta
-constituição.
+de desenvolvimento. O frontend MAY ser publicado como site estático de demonstração no GitHub
+Pages, com os dados só no navegador de cada visitante; nenhum backend ou banco de dados MUST ser
+publicado online sem emenda a esta constituição.
 
 ### III. Dados, Privacidade e Telemetria
 O backend e o banco MUST armazenar rounds e estatísticas de múltiplos usuários; `localStorage`
@@ -29,12 +30,13 @@ coletada e armazenada apenas no Postgres do próprio projeto, sem serviço de an
 terceiros. O projeto NÃO MUST coletar dados pessoais nem integrar com a API da Steam.
 
 ### IV. Produto, Interface e Acessibilidade
-O uso é pessoal e interno; o app NÃO é público nem monetizado por enquanto. A interface MUST
-estar em português e inglês. O HTML legado é só um rascunho: a interface MUST ter identidade
-própria, sem reaproveitar o visual dele nem exibir marcas d'água ou créditos. Os mapas MUST ter
-áreas bem delimitadas e fiéis ao jogo, sem retângulos sobrepostos. A interface MUST ser
-operável por teclado, mouse e leitor de tela, e MUST ter desempenho fluido. Logos e artes
-oficiais da Valve/CS2 NÃO MUST ser usados sem autorização.
+O app é uma demonstração pública e gratuita, NÃO monetizada por enquanto, e MUST informar que é
+um projeto de fã sem vínculo com a Valve. A interface MUST estar em português e inglês. O HTML
+legado é só um rascunho: a interface MUST ter identidade própria, sem reaproveitar o visual dele
+nem exibir marcas d'água ou créditos. Os mapas MUST ter áreas bem delimitadas e fiéis ao jogo,
+sem retângulos sobrepostos. A interface MUST ser operável por teclado, mouse e leitor de tela, e
+MUST ter desempenho fluido. Logos e artes oficiais da Valve/CS2 NÃO MUST ser usados sem
+autorização.
 
 ### V. Compatibilidade de Navegadores
 O Firefox é o navegador principal e todas as features MUST funcionar bem nele. Os demais
@@ -57,8 +59,8 @@ futura. Dependências de terceiros MUST ter licença compatível com uso comerci
 
 - Aplicativos nativos iOS/Android (previstos para o futuro; exigiriam rever o framework).
 - Contas de usuário e login.
-- Hospedagem online do site ou do banco de dados.
-- Publicação ao público e monetização.
+- Hospedagem online do backend ou do banco de dados.
+- Monetização.
 
 ## Governance
 
@@ -77,4 +79,7 @@ existente.
 Emenda 1.2.0 (2026-12-27): o princípio IV deixa de exigir o visual do legado, a pedido de um dos
 sócios. **Aprovação do segundo sócio: pendente.**
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-27
+Emenda 1.3.0 (2026-12-27): permite publicar o frontend no GitHub Pages como demonstração gratuita
+(princípios II e IV). Aprovada pelos dois sócios.
+
+**Version**: 1.3.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-27

@@ -19,9 +19,11 @@ export const inferno: MapSource = {
     { id: "meio", name: "Meio", x: 545, y: 668, zone: "m" },
     { id: "meio2", name: "2º Meio", x: 530, y: 803, zone: "m" },
     { id: "moto", name: "Moto", x: 718, y: 560, zone: "a" },
-    { id: "longo", name: "Longo", x: 850, y: 560, zone: "a" },
+    // O id continua "longo" para as mortes já salvas ali aparecerem no Nip.
+    { id: "longo", name: "Nip", x: 800, y: 560, zone: "a" },
     { id: "biblio", name: "Biblioteca", x: 925, y: 497, zone: "a" },
     { id: "short", name: "Short", x: 712, y: 728, zone: "a" },
+    { id: "xuxa", name: "Xuxa", x: 775, y: 783, zone: "a" },
     { id: "bomba", name: "Bomb A", x: 828, y: 715, zone: "a" },
     { id: "cemiterio", name: "Cemitério", x: 905, y: 735, zone: "a" },
     { id: "apes", name: "Apês", x: 735, y: 853, zone: "a" },
@@ -44,30 +46,30 @@ export const inferno: MapSource = {
         "Com a Banana sob controle, 1 segura o avanço enquanto 4 preparam o A.",
         "Dessa forma os CTs não conseguem rotacionar ou flanquear pelas costas.",
       ]],
-      ["A", "Execute", "Execute A (Short + Apês)", "Padrão de time", "tr>meio>short>bomba ; tr>meio2>apes>sacada>bomba", "S@moto S@biblio M@pit F@short", [
+      ["A", "Execute", "Execute A (Short + Apês)", "Padrão de time", "tr>meio>short>xuxa>bomba ; tr>meio2>apes>sacada>bomba", "S@moto S@biblio M@pit F@short", [
         "Smokes obrigatórias na Moto e na Biblioteca vindas do Meio/Short.",
         "Jogador do Apês joga Molotov dentro do Pit.",
         "Pop-flash por cima do telhado do Short: Short e Apês entram no mesmo segundo.",
         "Limpem o Cemitério e plantem protegidos para o Short.",
       ]],
-      ["A", "Split", "Split A pelo Longo", "Quebra defesa de Pit", "tr>meio>moto>longo>bomba ; tr>meio2>apes>sacada>bomba", "S@ct S@biblio S@arco", [
-        "Smoke no Arco cedo para cruzar do Meio até o Longo.",
+      ["A", "Split", "Split A pelo Nip", "Quebra defesa de Pit", "tr>meio>moto>longo>bomba ; tr>meio2>apes>sacada>bomba", "S@ct S@biblio S@arco", [
+        "Smoke no Arco cedo para cruzar do Meio até o Nip.",
         "Smoke no CT ou Biblioteca para isolar o lado esquerdo.",
-        "Grupo do Longo pressiona o Bomb de frente enquanto Apês cai no Pit.",
+        "Grupo do Nip pressiona o Bomb de frente enquanto Apês cai no Pit.",
       ]],
       ["A", "Default", "Pressão lenta no Apês", "Anti-AWP no Pit", "tr>meio2>apes>sacada>bomba", "M@pit F@apes", [
         "2 jogadores dominam o Apês devagar ouvindo o barulho no boiler/pit.",
         "Troquem utilitária cedo com o marcador do Pit sem se expor.",
         "Quando ele recuar ou queimar a molotov, avancem em dupla com flash.",
       ]],
-      ["A", "Fake", "Fake Banana + Explosão A", "Puxa 3 CTs para B", "~tr>banana>carro ; tr>meio>short>bomba", "S@ct S@caixao F@banana S@moto", [
+      ["A", "Fake", "Fake Banana + Explosão A", "Puxa 3 CTs para B", "~tr>banana>carro ; tr>meio>short>xuxa>bomba", "S@ct S@caixao F@banana S@moto", [
         "2 jogadores fazem festa na Banana: smokes CT + Caixão e flashes.",
         "Os outros 3 ficam no Shift entre Short e Apês.",
         "Após 5 segundos do barulho na Banana, explodam no Bomb A.",
       ]],
-      ["A", "Contact", "Fast Short / Anti-Eco", "Explosivo", "tr>meio>short>bomba", "S@arco F@short", [
+      ["A", "Contact", "Fast Short / Anti-Eco", "Explosivo", "tr>meio>short>xuxa>bomba", "S@arco F@short", [
         "Todos correndo pelo Meio com smoke rápida no Arco.",
-        "Entrem pelo Short ignorando o Pit no primeiro momento e plantem rápido.",
+        "Entrem pela Xuxa ignorando o Pit no primeiro momento e plantem rápido.",
         "Foquem em trocar tiro curto no bombsite.",
       ]],
       ["B", "Execute", "Execute B Completa (CT + Caixão)", "Utilitária completa", "tr>banana>carro>bombb", "S@ct S@caixao M@escuro F@carro", [
@@ -109,7 +111,7 @@ export const inferno: MapSource = {
         "Um no Caixão e outro no Escuro: nunca os dois no mesmo ângulo.",
       ]],
       ["A", "Setup", "Pit + Biblioteca", "Cruzado no A", "ct>arco>longo>pit ; ct>biblio", "M@short S@meio", [
-        "Pit segura Apês e Short; Biblioteca cobre o Longo e a troca.",
+        "Pit segura Apês e Short; Biblioteca cobre o Nip e a troca.",
         "Smoke no Meio aos 1:30 para atrasar a informação do TR.",
         "Molotov no Short assim que ouvir o grupo subir.",
       ]],
@@ -122,8 +124,8 @@ export const inferno: MapSource = {
         "Molotov no Caixão e flash alta sobre a fonte.",
         "Quem vem da Banana aperta só depois do primeiro contato.",
       ]],
-      ["A", "Retake", "Retomada A pelo Longo", "Pit primeiro", "ct>arco>longo>bomba ; ct>biblio>cemiterio", "M@pit F@bomba S@short", [
-        "Limpem o Cemitério e o Longo antes de olhar para o bomb.",
+      ["A", "Retake", "Retomada A pelo Nip", "Pit primeiro", "ct>arco>longo>bomba ; ct>biblio>cemiterio", "M@pit F@bomba S@short", [
+        "Limpem o Cemitério e o Nip antes de olhar para o bomb.",
         "Molotov no Pit: é o pós-plant mais comum.",
         "Smoke no Short isola quem joga recuado e libera o defuse.",
       ]],

@@ -108,6 +108,13 @@ describe("posições pedidas pelo usuário", () => {
     expect(walked).toBeLessThan(1.5 * Math.hypot(meio.x - checkers.x, meio.y - checkers.y));
   });
 
+  it("Inferno: Xuxa e Nip são os dois corredores do Bomb A, um abaixo e outro acima", () => {
+    const [xuxa, nip, bomb] = ["xuxa", "longo", "bomba"].map((id) => at("Inferno", id));
+    expect(xuxa.y).toBeGreaterThan(bomb.y + 40);
+    expect(nip.y).toBeLessThan(bomb.y - 40);
+    for (const key of ["short>xuxa", "xuxa>bomba", "arco>longo", "longo>bomba"]) expect(MAPS.Inferno.geometry.routes[key], key).toBeDefined();
+  });
+
   it("Inferno: Apês e Sacada são lugares separados", () => {
     expect(at("Inferno", "sacada").x - at("Inferno", "apes").x).toBeGreaterThan(80);
   });

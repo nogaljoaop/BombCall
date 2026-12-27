@@ -75,8 +75,10 @@ export default function TacticalMap({ map, mode, side, tactic, enemy, ally, mark
       shown.map((c) => ({ ...c, gap: mode === "stats" ? Math.max(6 * unit, radiusOf(Math.max(enemy[c.id] ?? 0, ally[c.id] ?? 0)) + unit) : (marking ? 9 : 6) * unit })),
       font,
       utils.map((u): Box => [u.x + (u.dx - 12) * unit, u.y - 31 * unit, u.x + (u.dx + 12) * unit, u.y - 7 * unit]),
+      vx,
+      vx + vw,
     );
-  }, [callouts, play, crowded, marking, mode, font, unit, utils, enemy, ally]);
+  }, [callouts, play, crowded, marking, mode, font, unit, utils, enemy, ally, vx, vw]);
 
   const routes = useMemo(
     () => play?.routes.map((r) => ({ fake: r.fake, lines: joinSegments(r.p.slice(1).map((to, i) => geometry.routes[`${r.p[i]}>${to}`] ?? [])) })) ?? [],

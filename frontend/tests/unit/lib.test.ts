@@ -14,6 +14,11 @@ describe("placeLabels", () => {
     const [a] = placeLabels([item("a", 100, 100)], 12, [[60, 104, 140, 130]]);
     expect(a.ty).toBeLessThan(105);
   });
+  it("não deixa o nome sair pela borda, mesmo que encoste em outro", () => {
+    // Abaixo e acima ocupados: sobraria a direita, que passa da borda em x = 130.
+    const [a] = placeLabels([item("a", 100, 100)], 12, [[60, 104, 140, 130], [60, 70, 140, 96]], 0, 130);
+    expect(a.anchor).not.toBe("start");
+  });
 });
 
 describe("rotas", () => {

@@ -64,6 +64,9 @@ test("celular: sem rolagem lateral e callouts tocáveis em todos os mapas", asyn
     for (const mode of ["Estratégias", "Estatísticas", "Registrar round"]) {
       await page.getByRole("navigation", { name: "Modo" }).getByRole("button", { name: mode }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name}, ${mode}`).toBeLessThanOrEqual(0);
+      // Nenhum nome cortado na borda da tela.
+      const cut = await page.evaluate(() => [...document.querySelectorAll(".label")].filter((l) => l.getBoundingClientRect().left < 0 || l.getBoundingClientRect().right > innerWidth).map((l) => l.textContent));
+      expect(cut, `${name}, ${mode}`).toEqual([]);
     }
     // Cada ponto recebe o próprio toque: nenhum vizinho cobre o centro dele.
     const covered = await page.evaluate(() => {
@@ -99,5 +102,5 @@ for (const [name, theme] of [...MAPS.map((m) => [m, "dark"] as const), ["Dust II
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await pickMap(page, name);
-    await expect(page).toHaveScreenshot(`${name.replace(" ", "")}${theme === "light" ? "-claro" : ""}.png`, { animations: "disabled", maxDiffPixelRatio: 0.002 });
+    await expect(page).toHaveScreenshot(`${name.replace(" ", "")}${theme === "light" ? "-claro" : ""}.png`, { animations: "disabled", maxDiffPixelRatio: 0.0003 });
   });

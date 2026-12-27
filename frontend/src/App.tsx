@@ -154,6 +154,7 @@ export default function App() {
             onRecord={() => dispatch({ type: "setMode", mode: "round" })}
           />
         )}
+        <p className="note">Seus dados ficam só neste navegador. Projeto de fã, sem vínculo com a Valve.</p>
       </aside>
       <Toast message={toast.message} visible={toast.visible} />
     </div>

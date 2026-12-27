@@ -60,10 +60,17 @@ Se o jogo não estiver na pasta padrão do Steam, passe o caminho de `game/csgo`
 Depois confira o resultado e atualize as capturas:
 
 ```powershell
-npx playwright test -g aparência --update-snapshots
+npx playwright test -g aparência --update-snapshots=all
 ```
 
-Os contornos derivam do radar do jogo. Reveja isso antes de publicar ou vender o app.
+Os contornos derivam do radar do jogo. Reveja isso antes de vender o app.
+
+## Publicação
+
+Cada envio para a `master` que mexe em `frontend/` roda os testes e publica o app em
+<https://nogaljoaop.github.io/BombCall/> (`.github/workflows/pages.yml`). No GitHub, a opção
+Settings → Pages → Source precisa estar em "GitHub Actions". Os testes de aparência e de tempo só
+rodam na máquina de desenvolvimento, porque dependem das fontes e da velocidade dela.
 
 ## Dados salvos
 
