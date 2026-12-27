@@ -1,16 +1,16 @@
 // Operações puras sobre as marcações do round em andamento.
-import type { Counts, MarkAction } from "../data/types";
+import type { Counts } from "../data/types";
 
-/** Máximo de marcações por callout num round (paridade com o legado: Math.min(5, ...)). */
-export const MAX_PER_CALLOUT = 5;
+/** Jogadores por time: teto de marcações de cada time no round, somando todos os callouts. */
+export const MAX_PER_TEAM = 5;
 
-/**
- * Soma ou subtrai 1 na contagem de um callout, sem passar de MAX_PER_CALLOUT nem ficar abaixo de 0.
- * Contagem 0 remove a chave. Devolve um objeto novo.
- */
-export function markCallout(counts: Counts, id: string, action: MarkAction): Counts {
-  const current = counts[id] ?? 0;
-  const next = action === "add" ? Math.min(MAX_PER_CALLOUT, current + 1) : Math.max(0, current - 1);
-  const { [id]: _removed, ...rest } = counts;
+/** Total de marcações de um time no round. */
+export const totalMarks = (counts: Counts): number => Object.values(counts).reduce((a, n) => a + n, 0);
+
+/** Soma (delta 1) ou tira (delta -1) uma marcação, sem passar de MAX_PER_TEAM. Não altera o objeto recebido. */
+export function markCallout(counts: Counts, id: string, delta: 1 | -1): Counts {
+  if (delta === 1 && totalMarks(counts) >= MAX_PER_TEAM) return counts;
+  const { [id]: current = 0, ...rest } = counts;
+  const next = Math.max(0, current + delta);
   return next === 0 ? rest : { ...rest, [id]: next };
 }

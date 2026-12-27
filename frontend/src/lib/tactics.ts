@@ -1,8 +1,15 @@
-// Seleção de estratégias exibidas: aba (A/B) + filtro por tipo, como no legado.
-import type { Filter, MapData, Tab, Tactic } from "../data/types";
+// Seleção das estratégias exibidas: lado + bomb + tipo.
+import type { Filter, MapData, Side, Site, Tactic } from "../data/types";
 
-/** Estratégias da aba atual (A ou B; a aba E usa as de A, como o legado) filtradas por tipo. */
-export function getFilteredTactics(map: MapData, tab: Tab, filter: Filter): Tactic[] {
-  const list = map.tactics[tab === "B" ? "B" : "A"];
-  return filter === "Todas" ? list : list.filter((t) => t.type === filter);
+/** Tipos de cada lado, na ordem dos filtros. */
+export const TYPES: Record<Side, Filter[]> = {
+  TR: ["Todas", "Default", "Execute", "Split", "Fake", "Contact"],
+  CT: ["Todas", "Setup", "Agressão", "Retake"],
+};
+
+export function getTactics(map: MapData, side: Side, site: Site, filter: Filter = "Todas"): Tactic[] {
+  return map.tactics.filter((t) => t.side === side && t.site === site && (filter === "Todas" || t.type === filter));
 }
+
+/** Estratégia aberta: a escolhida, ou a primeira da lista. */
+export const openTactic = (list: Tactic[], selected: string | null): Tactic | undefined => list.find((t) => t.name === selected) ?? list[0];

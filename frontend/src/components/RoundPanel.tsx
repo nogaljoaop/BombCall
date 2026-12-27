@@ -1,101 +1,110 @@
-// Painel da aba Fim do Round: alvo, ação, salvar/desfazer, leitura e zerar histórico.
-import type { MarkAction, MarkTarget } from "../data/types";
-import type { Insight } from "../lib/insight";
-import InsightCard from "./InsightCard";
+// Registro do round: lado, estratégia usada, mortes marcadas no mapa e resultado.
+import type { Counts, MapData, MarkTarget, RoundRecord, Side, UiState } from "../data/types";
+import { sideOf } from "../lib/insight";
+import { MAX_PER_TEAM, totalMarks } from "../lib/round";
+import Segmented, { SIDES } from "./Segmented";
 
 interface Props {
-  target: MarkTarget;
-  action: MarkAction;
-  armedReset: boolean;
-  insight: Insight;
+  map: MapData;
+  ui: UiState;
+  /** Estratégia do round, já resolvida ("" = nenhuma). */
+  used: string;
+  history: RoundRecord[];
+  onSide: (s: Side) => void;
+  onUsed: (name: string) => void;
   onTarget: (t: MarkTarget) => void;
-  onAction: (a: MarkAction) => void;
-  onSave: () => void;
+  onUnmark: (t: MarkTarget, id: string) => void;
+  onSave: (won: boolean) => void;
   onUndo: () => void;
-  onReset: () => void;
 }
 
-const off = "bg-[#16222f] border-[#2a3d52] text-[#9eb2c6]";
-
-export default function RoundPanel({ target, action, armedReset, insight, onTarget, onAction, onSave, onUndo, onReset }: Props) {
+export default function RoundPanel({ map, ui, used, history, onSide, onUsed, onTarget, onUnmark, onSave, onUndo }: Props) {
+  const nameOf = (id: string) => map.callouts.find((c) => c.id === id)?.name ?? id;
+  const foe = ui.side === "TR" ? "CT" : "TR";
+  const teams: [MarkTarget, string, Counts, Side][] = [
+    ["enemy", "Inimigos mortos", ui.curEnemy, foe],
+    ["ally", "Aliados mortos", ui.curAlly, ui.side],
+  ];
+  const options = map.tactics.filter((t) => t.side === ui.side);
   return (
-    <section>
-      <div className="grid grid-cols-2 gap-2 mb-2">
-        <button
-          type="button"
-          aria-pressed={target === "enemy"}
-          onClick={() => onTarget("enemy")}
-          className={`py-2.5 px-3 rounded-xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
-            target === "enemy" ? "bg-[#ff4d4f]/20 border-[#ff4d4f] text-white" : off
-          }`}
-        >
-          <span className="w-3 h-3 rounded-full bg-[#ff4d4f]"></span>
-          Inimigo (Vermelha)
+    <>
+      <div className="row">
+        <Segmented label="Lado" value={ui.side} options={SIDES} onChange={onSide} />
+        <h2 className="grow round-number">Round {history.length + 1}</h2>
+      </div>
+
+      <label className="field">
+        Estratégia usada
+        <select value={used} onChange={(e) => onUsed(e.target.value)}>
+          <option value="">Nenhuma</option>
+          {(["A", "B"] as const).map((site) => (
+            <optgroup key={site} label={`Bomb ${site}`}>
+              {options.filter((t) => t.site === site).map((t) => (
+                <option key={t.name}>{t.name}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+
+      <p className="hint">Escolha o time e toque no mapa onde cada jogador morreu.</p>
+      <div className="teams">
+        {teams.map(([key, title, counts, color]) => (
+          <section key={key} className={`team team-${color}`}>
+            <button type="button" aria-pressed={ui.markTarget === key} onClick={() => onTarget(key)}>
+              <span>{title}</span>
+              <strong>
+                {totalMarks(counts)}/{MAX_PER_TEAM}
+              </strong>
+            </button>
+            <ul>
+              {Object.entries(counts).map(([id, n]) => (
+                <li key={id}>
+                  <button type="button" aria-label={`Tirar uma morte de ${nameOf(id)}`} onClick={(ev) => {
+                      // A última morte some da lista junto com o botão: o foco vai para o botão do time.
+                      if (n === 1) ev.currentTarget.closest("section")!.querySelector("button")!.focus();
+                      onUnmark(key, id);
+                    }}>
+                    {nameOf(id)}
+                    {n > 1 && ` ×${n}`} <span aria-hidden="true">−</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div className="row">
+        <button type="button" className="button primary grow" onClick={() => onSave(true)}>
+          Salvar vitória
         </button>
-        <button
-          type="button"
-          aria-pressed={target === "ally"}
-          onClick={() => onTarget("ally")}
-          className={`py-2.5 px-3 rounded-xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
-            target === "ally" ? "bg-[#3b82f6]/20 border-[#3b82f6] text-white" : off
-          }`}
-        >
-          <span className="w-3 h-3 rounded-full bg-[#3b82f6]"></span>
-          Amigo Morto (Azul)
+        <button type="button" className="button grow" onClick={() => onSave(false)}>
+          Salvar derrota
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-3">
-        <button
-          type="button"
-          aria-pressed={action === "add"}
-          onClick={() => onAction("add")}
-          className={`py-2.5 rounded-xl border font-extrabold text-sm transition ${
-            action === "add" ? "bg-[#22c55e]/20 border-[#22c55e] text-[#4ade80]" : off
-          }`}
-        >
-          + ADICIONAR
-        </button>
-        <button
-          type="button"
-          aria-pressed={action === "del"}
-          onClick={() => onAction("del")}
-          className={`py-2.5 rounded-xl border font-extrabold text-sm transition ${
-            action === "del" ? "bg-[#f0b638]/20 border-[#f0b638] text-[#f0b638]" : off
-          }`}
-        >
-          − APAGAR
-        </button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 mb-3">
-        <button
-          type="button"
-          onClick={onSave}
-          className="py-3 rounded-xl bg-[#f0b638] text-[#0d141c] font-extrabold text-sm shadow-lg shadow-[#f0b638]/15 active:scale-95 transition"
-        >
-          Salvar Round
-        </button>
-        <button
-          type="button"
-          onClick={onUndo}
-          className="py-3 rounded-xl bg-[#16222f] border border-[#2a3d52] text-white font-bold text-sm active:scale-95 transition"
-        >
-          Apagar Último
-        </button>
-      </div>
-
-      <InsightCard insight={insight} className="mb-3" />
-
-      <button
-        type="button"
-        onClick={onReset}
-        className={`w-full py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider transition ${
-          armedReset ? "bg-[#ff4d4f] border-[#ff4d4f] text-white" : "bg-transparent border-[#2a3d52] text-[#8fa3b8]"
-        }`}
-      >
-        {armedReset ? "Toque novamente para zerar partida" : "Nova Partida (Zerar Histórico)"}
-      </button>
-    </section>
+      {history.length > 0 && (
+        <section className="rounds">
+          <header className="row">
+            <h2 className="grow">Partida atual</h2>
+            <button type="button" className="link" onClick={onUndo}>
+              Desfazer último
+            </button>
+          </header>
+          <ol reversed>
+            {history
+              .map((r, i) => (
+                <li key={i}>
+                  <span className={`tag side-${sideOf(r)}`}>{sideOf(r)}</span>
+                  <span className="grow">{r.tactic ?? "Sem estratégia"}</span>
+                  {r.won !== undefined && <span className={r.won ? "won" : "lost"}>{r.won ? "Vitória" : "Derrota"}</span>}
+                </li>
+              ))
+              .reverse()}
+          </ol>
+        </section>
+      )}
+    </>
   );
 }

@@ -1,10 +1,8 @@
-// Estado da aplicação: estado persistido (map, history) + estado de interface, via useReducer.
-// O mapa e o histórico são carregados do localStorage no início e gravados a cada mudança.
+// Estado da aplicação (useReducer): parte persistida (mapa, rounds, partidas) + interface.
 import { useEffect, useReducer, useRef } from "react";
-import { MAPS } from "../data";
-import type { Filter, MapName, MarkAction, MarkTarget, PersistedState, Tab, UiState } from "../data/types";
+import type { Filter, MapName, MarkTarget, Mode, PersistedState, Side, Site, UiState } from "../data/types";
 import { markCallout } from "../lib/round";
-import { defaultState, loadState, saveState } from "../lib/storage";
+import { STORAGE_KEY, defaultState, loadState, saveState } from "../lib/storage";
 
 export interface AppState {
   persisted: PersistedState;
@@ -12,115 +10,120 @@ export interface AppState {
 }
 
 export type Action =
-  | { type: "goHome" }
-  /** Entra no playbook; com `map`, também troca de mapa (como o legado). */
-  | { type: "openApp"; map?: MapName }
   | { type: "selectMap"; map: MapName }
-  | { type: "setTab"; tab: Tab }
+  | { type: "setMode"; mode: Mode }
+  | { type: "setSide"; side: Side }
+  | { type: "setSite"; site: Site }
   | { type: "setFilter"; filter: Filter }
-  | { type: "selectTactic"; index: number }
+  | { type: "selectTactic"; name: string }
   | { type: "setMarkTarget"; target: MarkTarget }
-  | { type: "setMarkAction"; action: MarkAction }
-  /** Marca um callout (só vale na aba Fim do Round). */
   | { type: "mark"; id: string }
-  | { type: "saveRound" }
+  | { type: "unmark"; target: MarkTarget; id: string }
+  | { type: "setUsedTactic"; name: string }
+  /** `tactic` já resolvida pela tela ("" = nenhuma). */
+  | { type: "saveRound"; won: boolean; tactic: string }
   | { type: "undoRound" }
-  /** Primeiro toque arma o reset; o segundo apaga o histórico do mapa. */
-  | { type: "resetHistory" }
-  /** Avança o mapa em destaque do slideshow da tela inicial. */
-  | { type: "nextSlide" };
+  | { type: "endMatch"; date: string }
+  | { type: "wipeMap" }
+  /** Dados gravados por outra aba. */
+  | { type: "sync"; persisted: PersistedState };
 
-/** Estado inicial de interface (mesmos valores do legado). */
 export const initialUi = (): UiState => ({
-  screen: "home",
-  tab: "A",
+  mode: "play",
+  side: "TR",
+  site: "A",
   filter: "Todas",
-  selectedTactic: 0,
+  selected: null,
   markTarget: "enemy",
-  markAction: "add",
   curEnemy: {},
   curAlly: {},
-  armedReset: false,
-  slideIdx: 0,
+  usedTactic: null,
 });
 
 export const initialState = (): AppState => ({ persisted: defaultState(), ui: initialUi() });
 
-/** Troca de mapa: reinicia filtro, estratégia e marcações (data-model.md, "Trocar mapa"). */
-function withMap(state: AppState, map: MapName): AppState {
-  return {
-    persisted: { ...state.persisted, map },
-    ui: { ...state.ui, selectedTactic: 0, filter: "Todas", curEnemy: {}, curAlly: {}, armedReset: false },
-  };
-}
+const COUNTS = { enemy: "curEnemy", ally: "curAlly" } as const;
 
 export function reducer(state: AppState, action: Action): AppState {
+  const { persisted, ui } = state;
+  const { map } = persisted;
+  const rounds = persisted.history[map] ?? [];
+  const withRounds = (next: PersistedState["history"][MapName]): PersistedState => ({ ...persisted, history: { ...persisted.history, [map]: next } });
+  const cleared = { curEnemy: {}, curAlly: {}, usedTactic: null };
+
   switch (action.type) {
-    case "goHome":
-      return { ...state, ui: { ...state.ui, screen: "home" } };
-    case "openApp": {
-      const next = action.map && Object.hasOwn(MAPS, action.map) ? withMap(state, action.map) : state;
-      return { ...next, ui: { ...next.ui, screen: "app" } };
-    }
     case "selectMap":
-      return withMap(state, action.map);
-    case "setTab":
-      return { ...state, ui: { ...state.ui, tab: action.tab, selectedTactic: 0, armedReset: false } };
+      if (action.map === map) return state;
+      return { persisted: { ...persisted, map: action.map }, ui: { ...ui, ...cleared, selected: null, filter: "Todas" } };
+    case "setMode":
+      return { ...state, ui: { ...ui, mode: action.mode } };
+    case "setSide":
+      return { ...state, ui: { ...ui, side: action.side, selected: null, filter: "Todas", usedTactic: null } };
+    case "setSite":
+      return { ...state, ui: { ...ui, site: action.site, selected: null } };
     case "setFilter":
-      return { ...state, ui: { ...state.ui, filter: action.filter, selectedTactic: 0 } };
+      return { ...state, ui: { ...ui, filter: action.filter, selected: null } };
     case "selectTactic":
-      return { ...state, ui: { ...state.ui, selectedTactic: action.index } };
+      return { ...state, ui: { ...ui, selected: action.name, usedTactic: null } };
     case "setMarkTarget":
-      return { ...state, ui: { ...state.ui, markTarget: action.target } };
-    case "setMarkAction":
-      return { ...state, ui: { ...state.ui, markAction: action.action } };
+      return { ...state, ui: { ...ui, markTarget: action.target } };
     case "mark": {
-      if (state.ui.tab !== "E") return state;
-      const key = state.ui.markTarget === "enemy" ? "curEnemy" : "curAlly";
-      return { ...state, ui: { ...state.ui, [key]: markCallout(state.ui[key], action.id, state.ui.markAction) } };
+      if (ui.mode !== "round") return state;
+      const key = COUNTS[ui.markTarget];
+      return { ...state, ui: { ...ui, [key]: markCallout(ui[key], action.id, 1) } };
     }
+    case "unmark": {
+      const key = COUNTS[action.target];
+      return { ...state, ui: { ...ui, [key]: markCallout(ui[key], action.id, -1) } };
+    }
+    case "setUsedTactic":
+      return { ...state, ui: { ...ui, usedTactic: action.name } };
     case "saveRound": {
-      const { map } = state.persisted;
-      const rounds = [...(state.persisted.history[map] ?? []), { e: { ...state.ui.curEnemy }, d: { ...state.ui.curAlly } }];
-      return {
-        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: rounds } },
-        ui: { ...state.ui, curEnemy: {}, curAlly: {}, tab: "A", selectedTactic: 0, armedReset: false },
-      };
+      const round = { e: ui.curEnemy, d: ui.curAlly, side: ui.side, won: action.won, ...(action.tactic ? { tactic: action.tactic } : {}) };
+      // "" = nenhuma: a estratégia do próximo round precisa ser escolhida de novo, para não contaminar as estatísticas.
+      return { persisted: withRounds([...rounds, round]), ui: { ...ui, ...cleared, usedTactic: "" } };
     }
-    case "undoRound": {
-      const { map } = state.persisted;
-      const rounds = (state.persisted.history[map] ?? []).slice(0, -1);
-      return {
-        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: rounds } },
-        ui: { ...state.ui, armedReset: false },
-      };
+    case "undoRound":
+      return rounds.length ? { persisted: withRounds(rounds.slice(0, -1)), ui } : state;
+    case "endMatch": {
+      if (!rounds.length) return state;
+      const matches = { ...persisted.matches, [map]: [...(persisted.matches[map] ?? []), { date: action.date, rounds }] };
+      return { persisted: { ...withRounds([]), matches }, ui };
     }
-    case "resetHistory": {
-      if (!state.ui.armedReset) return { ...state, ui: { ...state.ui, armedReset: true } };
-      const { map } = state.persisted;
-      return {
-        persisted: { ...state.persisted, history: { ...state.persisted.history, [map]: [] } },
-        ui: { ...state.ui, curEnemy: {}, curAlly: {}, armedReset: false },
-      };
-    }
-    case "nextSlide":
-      return { ...state, ui: { ...state.ui, slideIdx: (state.ui.slideIdx + 1) % Object.keys(MAPS).length } };
-    default:
-      return state;
+    case "wipeMap":
+      return { persisted: { ...withRounds([]), matches: { ...persisted.matches, [map]: [] } }, ui: { ...ui, ...cleared } };
+    case "sync":
+      return { persisted: action.persisted, ui };
   }
 }
 
-/** Estado inicial do app: mapa e histórico vêm do localStorage (ou do padrão). */
 const loadInitialState = (): AppState => ({ persisted: loadState(), ui: initialUi() });
 
-export function useBombCallState() {
-  const result = useReducer(reducer, undefined, loadInitialState);
-  const persisted = result[0].persisted;
-  const initial = useRef(persisted);
-  // Grava só quando mapa ou histórico mudam; não grava na montagem, para não sobrescrever
-  // um valor salvo que foi rejeitado na leitura sem o usuário ter feito nada.
+/** `onSaveError` avisa quando o navegador recusa a gravação. */
+export function useBombCallState(onSaveError: () => void) {
+  const [state, dispatch] = useReducer(reducer, undefined, loadInitialState);
+  const { persisted } = state;
+  const saved = useRef(persisted);
+  const latest = useRef(persisted);
+  latest.current = persisted;
+  const report = useRef(onSaveError);
+  report.current = onSaveError;
+  // Não grava na montagem: um valor salvo que foi rejeitado na leitura continua lá até o jogador mudar algo.
   useEffect(() => {
-    if (persisted !== initial.current) saveState(persisted);
+    if (persisted === saved.current) return;
+    saved.current = persisted;
+    if (!saveState(persisted)) report.current();
   }, [persisted]);
-  return result;
+  // Outra aba gravou: adota os rounds dela, mantendo o mapa aberto aqui, para uma aba não apagar os da outra.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      const next = { ...loadState(), map: latest.current.map };
+      saved.current = next; // já está gravado
+      dispatch({ type: "sync", persisted: next });
+    };
+    addEventListener("storage", onStorage);
+    return () => removeEventListener("storage", onStorage);
+  }, []);
+  return [state, dispatch] as const;
 }

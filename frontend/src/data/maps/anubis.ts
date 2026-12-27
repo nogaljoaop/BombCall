@@ -1,497 +1,109 @@
-// GERADO por scripts/extract-legacy-data.mjs a partir do app legado. Não editar à mão.
-import type { MapData } from "../types";
+// Anubis: callouts, bombs, bases e estratégias. Coordenadas em pixels do radar (0 a 1024).
+// Depois de mudar callouts ou rotas, rode: node scripts/map-gen/build.mjs
+import type { MapSource } from "../types.ts";
+import { tactics } from "../tactics.ts";
 
-export const anubis: MapData = {
-  geometry: `
-          <rect x="38" y="86" width="24" height="10" rx="2" class="map-spawn-t"/>
-          <rect x="38" y="6" width="24" height="10" rx="2" class="map-spawn-ct"/>
-          <!-- Meio -->
-          <path d="M40,34 L60,34 L60,68 L40,68 Z" class="map-wall"/>
-          <!-- Canal -->
-          <path d="M60,66 L80,66 L80,82 L60,82 Z" class="map-wall"/>
-          <!-- Bomb B -->
-          <rect x="8" y="12" width="24" height="26" rx="2" class="map-wall"/>
-          <rect x="12" y="16" width="16" height="16" rx="1.5" class="map-site"/>
-          <text x="20" y="24" class="site-watermark">B</text>
-          <!-- Main B -->
-          <path d="M8,44 L26,44 L26,76 L8,76 Z" class="map-wall"/>
-          <!-- Bomb A -->
-          <rect x="68" y="12" width="24" height="26" rx="2" class="map-wall"/>
-          <rect x="72" y="16" width="16" height="16" rx="1.5" class="map-site"/>
-          <text x="80" y="24" class="site-watermark">A</text>
-          <!-- Main A -->
-          <path d="M74,44 L92,44 L92,76 L74,76 Z" class="map-wall"/>
-        `,
-
-  "accent": "#d99f4c",
-  "bgGrad": "linear-gradient(135deg, #2b2312 0%, #16222f 55%, #0d141c 100%)",
-  "desc": "Mapa totalmente TR-sided focado no controle de Canal e Meio.",
-  "callouts": [
-    [
-      "tr",
-      "Base TR",
-      50,
-      91,
-      "t"
-    ],
-    [
-      "ct",
-      "Base CT",
-      50,
-      11,
-      "m"
-    ],
-    [
-      "meio",
-      "Meio / Ponte",
-      50,
-      56,
-      "m"
-    ],
-    [
-      "mainb",
-      "Main B",
-      16,
-      62,
-      "b"
-    ],
-    [
-      "bombb",
-      "Bomb B",
-      20,
-      24,
-      "b"
-    ],
-    [
-      "connb",
-      "Conector B",
-      34,
-      40,
-      "b"
-    ],
-    [
-      "canal",
-      "Canal / Água",
-      68,
-      74,
-      "a"
-    ],
-    [
-      "maina",
-      "Main A",
-      84,
-      62,
-      "a"
-    ],
-    [
-      "bomba",
-      "Bomb A",
-      80,
-      24,
-      "a"
-    ],
-    [
-      "conna",
-      "Conector A",
-      64,
-      40,
-      "a"
-    ]
+export const anubis: MapSource = {
+  name: "Anubis",
+  desc: "Canal e Meio abrem os dois bombs para o TR.",
+  callouts: [
+    { id: "tr", name: "Base TR", x: 500, y: 930, zone: "t" },
+    { id: "ct", name: "Base CT", x: 440, y: 235, zone: "m" },
+    { id: "meio", name: "Meio", x: 520, y: 690, zone: "m" },
+    { id: "ponte", name: "Ponte", x: 515, y: 560, zone: "m" },
+    { id: "portas", name: "Portas Meio", x: 580, y: 440, zone: "m" },
+    { id: "mainb", name: "Main B", x: 285, y: 645, zone: "b" },
+    { id: "bombb", name: "Bomb B", x: 318, y: 528, zone: "b" },
+    { id: "connb", name: "Conector B", x: 406, y: 595, zone: "b" },
+    { id: "palacio", name: "Palácio", x: 410, y: 470, zone: "b" },
+    { id: "canal", name: "Canal", x: 735, y: 530, zone: "a" },
+    { id: "maina", name: "Main A", x: 858, y: 415, zone: "a" },
+    { id: "bomba", name: "Bomb A", x: 762, y: 300, zone: "a" },
+    { id: "conna", name: "Conector A", x: 640, y: 387, zone: "a" },
+    { id: "agua", name: "Água CT", x: 635, y: 240, zone: "a" },
   ],
-  "tactics": {
-    "A": [
-      {
-        "name": "Default Canal + Meio",
-        "type": "Default",
-        "meta": "Meta Anubis TR",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "canal",
-              "maina"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "meio"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "meio"
-          },
-          {
-            "t": "M",
-            "c": "conna"
-          }
-        ],
-        "steps": [
-          "O Canal é o coração do Anubis: dominem a Água cedo com HE e molotov.",
-          "Com controle de Canal, você ameaça tanto o A quanto o B."
-        ]
-      },
-      {
-        "name": "Execute A Padrão (Main)",
-        "type": "Execute",
-        "meta": "Smokes Limpas",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "canal",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "S",
-            "c": "conna"
-          },
-          {
-            "t": "F",
-            "c": "maina"
-          }
-        ],
-        "steps": [
-          "Smokes no Fundo/CT (Heaven) e no Conector A (Plateau).",
-          "Flash saindo do Main A e entrada imediata."
-        ]
-      },
-      {
-        "name": "Split A (Meio + Main)",
-        "type": "Split",
-        "meta": "Tática Mais Forte A",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "conna",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "canal",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "F",
-            "c": "conna"
-          }
-        ],
-        "steps": [
-          "Tomem o Meio e entrem pelo Conector A (Câmera).",
-          "Grupo do Main aguarda para fechar o bomb pelos dois lados."
-        ]
-      },
-      {
-        "name": "Fake B + Volta Canal A",
-        "type": "Fake",
-        "meta": "Puxa Rotação CT",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "canal",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "connb"
-          },
-          {
-            "t": "F",
-            "c": "mainb"
-          },
-          {
-            "t": "S",
-            "c": "ct"
-          }
-        ],
-        "steps": [
-          "1 jogador joga utilitária forte no Main B.",
-          "Resto do time explode no A pelo Canal."
-        ]
-      },
-      {
-        "name": "Rush Main A (Anti-Eco)",
-        "type": "Contact",
-        "meta": "Velocidade Total",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "canal",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "maina"
-          }
-        ],
-        "steps": [
-          "Sem parar no Canal, subam todos direto pelo Main A."
-        ]
-      },
-      {
-        "name": "Pressão Conector A (Escuro)",
-        "type": "Split",
-        "meta": "Surpresa",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "conna",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "conna"
-          },
-          {
-            "t": "F",
-            "c": "bomba"
-          }
-        ],
-        "steps": [
-          "Explosão direta pelo Meio para dentro do Bomb A."
-        ]
-      }
-    ],
-    "B": [
-      {
-        "name": "Execute B Padrão (Main)",
-        "type": "Execute",
-        "meta": "Alta Taxa de Vitória",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "S",
-            "c": "connb"
-          },
-          {
-            "t": "F",
-            "c": "mainb"
-          }
-        ],
-        "steps": [
-          "Smokes obrigatórias no CT (Temple) e no Conector B (E-box).",
-          "Pop-flash alta saindo do Main B e entrem juntos."
-        ]
-      },
-      {
-        "name": "Split B pelo Conector (Água)",
-        "type": "Split",
-        "meta": "Meta Tier-1",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "connb",
-              "bombb"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "M",
-            "c": "connb"
-          }
-        ],
-        "steps": [
-          "Dominem o Canal/Meio e entrem no Conector B (E-box).",
-          "Fechem o Bomb B simultaneamente com o grupo do Main."
-        ]
-      },
-      {
-        "name": "Fake A + Explosão B",
-        "type": "Fake",
-        "meta": "Engana CT",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "maina"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "conna"
-          },
-          {
-            "t": "S",
-            "c": "ct"
-          }
-        ],
-        "steps": [
-          "1 jogador faz barulho no Main A.",
-          "4 jogadores atacam rápido o Main B."
-        ]
-      },
-      {
-        "name": "Rush B Main (Explosivo)",
-        "type": "Contact",
-        "meta": "Quebra Economia",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "mainb"
-          }
-        ],
-        "steps": [
-          "Saída rápida em bloco pelo Main B trocando todas as miras."
-        ]
-      },
-      {
-        "name": "Default Pressão Main B",
-        "type": "Default",
-        "meta": "Pescando Agressão",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "mainb"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "meio"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "M",
-            "c": "connb"
-          }
-        ],
-        "steps": [
-          "Trabalhem o Main B devagar buscando o erro do marcador CT."
-        ]
-      },
-      {
-        "name": "Contato Silencioso B",
-        "type": "Contact",
-        "meta": "Sem Utilitária",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "mainb",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "bombb"
-          }
-        ],
-        "steps": [
-          "Entrem no Shift até o arco e surpreendam o âncora sem som."
-        ]
-      }
-    ]
-  }
+  sites: {
+    A: [[783,203],[830,203],[830,257],[793,257],[790,280],[772,303],[755,309],[717,309],[717,280],[727,250],[750,235],[783,235]],
+    B: [[300,470],[345,470],[373,498],[373,539],[300,539]],
+  },
+  spawns: {
+    TR: [[405,880],[428,898],[587,898],[587,969],[437,969],[378,908]],
+    CT: [[357,199],[440,199],[475,176],[507,176],[507,275],[490,275],[475,264],[402,264],[402,272],[355,272]],
+  },
+  tactics: [
+    // Ataque (TR)
+    ...tactics("TR", [
+      ["A", "Default", "Default Canal + Meio", "Canal primeiro", "tr>canal>maina ; tr>meio", "S@meio M@conna", [
+        "O Canal é o coração do Anubis: dominem-no cedo, com smoke no Meio e molotov no Conector A.",
+        "Com controle de Canal, vocês ameaçam tanto o A quanto o B.",
+      ]],
+      ["A", "Execute", "Execute A Padrão (Main)", "Smokes e entrada junta", "tr>canal>maina>bomba", "S@ct S@conna F@maina", [
+        "Smokes no Fundo/CT e no Conector A.",
+        "Flash saindo do Main A e entrada imediata.",
+      ]],
+      ["A", "Split", "Split A (Meio + Main)", "Pressiona dois lados", "tr>meio>ponte>portas>conna>bomba ; tr>canal>maina>bomba", "S@ct F@conna", [
+        "Tomem o Meio e entrem pelo Conector A.",
+        "Grupo do Main aguarda para fechar o bomb pelos dois lados.",
+      ]],
+      ["A", "Fake", "Fake B + Volta Canal A", "Puxa rotação CT", "~tr>mainb>bombb ; tr>canal>maina>bomba", "S@connb F@mainb S@ct", [
+        "1 jogador joga utilitária forte no Main B.",
+        "Resto do time explode no A pelo Canal.",
+      ]],
+      ["A", "Contact", "Rush Main A (Anti-Eco)", "Velocidade total", "tr>canal>maina>bomba", "F@maina", [
+        "Sem parar no Canal, subam todos direto pelo Main A.",
+      ]],
+      ["A", "Split", "Pressão no Conector A", "Surpresa", "tr>meio>ponte>portas>conna>bomba", "S@conna F@bomba", [
+        "Explosão direta pelo Meio para dentro do Bomb A.",
+      ]],
+      ["B", "Execute", "Execute B Padrão (Main)", "Smokes e entrada junta", "tr>mainb>bombb", "S@ct S@connb F@mainb", [
+        "Smokes obrigatórias no CT e no Conector B.",
+        "Pop-flash alta saindo do Main B e entrem juntos.",
+      ]],
+      ["B", "Split", "Split B pelo Conector", "Pressiona dois lados", "tr>meio>ponte>connb>bombb ; tr>mainb>bombb", "S@ct M@connb", [
+        "Dominem o Canal/Meio e entrem no Conector B.",
+        "Fechem o Bomb B simultaneamente com o grupo do Main.",
+      ]],
+      ["B", "Fake", "Fake A + Explosão B", "Engana CT", "~tr>maina ; tr>mainb>bombb", "S@conna S@ct", [
+        "1 jogador faz barulho no Main A.",
+        "4 jogadores atacam rápido o Main B.",
+      ]],
+      ["B", "Contact", "Rush B Main (Explosivo)", "Quebra economia", "tr>mainb>bombb", "F@mainb", [
+        "Saída rápida em bloco pelo Main B trocando todas as miras.",
+      ]],
+      ["B", "Default", "Default Pressão Main B", "Pescando agressão", "tr>mainb ; tr>meio", "M@connb", [
+        "Trabalhem o Main B devagar buscando o erro do marcador CT.",
+      ]],
+      ["B", "Contact", "Contato Silencioso B", "Sem utilitária", "tr>mainb>bombb", "F@bombb", [
+        "Entrem no Shift até o arco e surpreendam o âncora sem som.",
+      ]],
+    ]),
+    // Defesa (CT)
+    ...tactics("CT", [
+      ["A", "Setup", "Bomb A + Conector", "Segura Main e Meio", "ct>agua>bomba ; ct>portas>conna", "M@maina S@maina", [
+        "Conector A escuta o Meio e cobre as costas do bomb.",
+        "Molotov no Main A ao ouvir o grupo sair do Canal.",
+        "Recuem para a Água CT se o Conector cair.",
+      ]],
+      ["B", "Setup", "Âncora B + Palácio", "Mira cruzada", "ct>bombb ; ct>palacio", "M@mainb S@connb", [
+        "Bomb e Palácio cruzam a mira na saída do Main B.",
+        "Smoke no Conector B transforma o ataque em uma entrada só.",
+        "Um pede rotação cedo: o B cai rápido.",
+      ]],
+      ["A", "Agressão", "Disputa das Portas do Meio", "AWP + flash", "ct>portas>ponte", "F@ponte H@meio", [
+        "AWP abre nas Portas do Meio com flash por cima.",
+        "HE no Meio pune quem corre para a Ponte.",
+        "Um abate basta: recuem para o Conector.",
+      ]],
+      ["B", "Retake", "Retomada B por CT e Conector", "Dois lados", "ct>bombb ; ct>portas>ponte>connb>bombb", "F@bombb M@mainb", [
+        "Três vêm da base CT e um pelo Conector B.",
+        "Molotov no Main B impede a troca de quem ficou fora.",
+        "Limpem o Palácio antes do defuse.",
+      ]],
+      ["A", "Retake", "Retomada A por Água e Conector", "Fecha o bomb", "ct>agua>bomba ; ct>portas>conna>bomba", "S@maina F@bomba M@bomba", [
+        "Smoke no Main A tira a mira de quem recuou.",
+        "Água CT e Conector entram na mesma contagem.",
+        "Um cobre o Canal durante o defuse.",
+      ]],
+    ]),
+  ],
 };

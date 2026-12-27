@@ -1,83 +1,135 @@
-// Tipos do modelo de dados (specs/001-migrate-vite-react/data-model.md).
-// Os nomes seguem o app legado para manter compatibilidade com dados já salvos.
+// Tipos do modelo de dados (specs/002-novo-visual/spec.md).
 
-/** Os 7 mapas suportados, na mesma ordem do legado. */
+/** Os 7 mapas suportados. */
 export type MapName = "Mirage" | "Inferno" | "Dust II" | "Nuke" | "Ancient" | "Anubis" | "Cache";
 
-/** Zona do callout: t = base TR, a = site A, b = site B, m = meio. */
+/** Lado do time do jogador no round. */
+export type Side = "TR" | "CT";
+export type Site = "A" | "B";
+
+/** Zona do callout: t = base TR, a = bomb A, b = bomb B, m = meio e áreas neutras. */
 export type Zone = "t" | "a" | "b" | "m";
 
-/** Ponto nomeado do mapa: [id, nome, x (0–100), y (0–100), zona]. */
-export type Callout = [id: string, name: string, x: number, y: number, zone: Zone];
+/** Ponto em pixels do radar (0 a 1024), a mesma escala da geometria. */
+export type Point = [x: number, y: number];
 
-/** Tipos de estratégia, usados nos filtros. */
-export type TacticType = "Default" | "Execute" | "Split" | "Fake" | "Contact";
+export interface Callout {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  zone: Zone;
+  /** Fica no andar de baixo (Nuke), desenhado abaixo do mapa principal. */
+  lower?: boolean;
+}
 
-/** Tipo de utilitário: S = smoke, M = molotov, F = flash. */
-export type UtilType = "S" | "M" | "F";
+/** Tipos de estratégia: os cinco primeiros são de TR; os três últimos, de CT. */
+export type TacticType = "Default" | "Execute" | "Split" | "Fake" | "Contact" | "Setup" | "Agressão" | "Retake";
+
+/** Utilitária: S = smoke, M = molotov, F = flash, H = HE. */
+export type UtilType = "S" | "M" | "F" | "H";
 
 export interface Route {
   /** Ids de callouts do mesmo mapa, em ordem. */
   p: string[];
+  /** Movimento de distração. */
   fake: boolean;
 }
 
 export interface Util {
   t: UtilType;
-  /** Id do callout onde o utilitário é usado. */
+  /** Id do callout onde a utilitária é usada. */
   c: string;
 }
 
 export interface Tactic {
-  name: string;
+  side: Side;
+  site: Site;
   type: TacticType;
+  /** Nome, único dentro do mapa (é a referência gravada no round). */
+  name: string;
   meta: string;
   routes: Route[];
   utils: Util[];
   steps: string[];
 }
 
-export interface MapData {
-  accent: string;
-  bgGrad: string;
+/** Parte do mapa escrita à mão (src/data/maps). */
+export interface MapSource {
+  name: MapName;
   desc: string;
-  /** Markup SVG estático (coordenadas 0–100), igual ao legado. */
-  geometry: string;
   callouts: Callout[];
-  tactics: { A: Tactic[]; B: Tactic[] };
+  sites: Record<Site, Point[]>;
+  spawns: Record<Side, Point[]>;
+  /** Trechos "origem>destino" desenhados à mão, para passagens que a malha do jogo não liga. */
+  links?: Record<string, number[][][]>;
+  tactics: Tactic[];
+}
+
+/** Parte gerada por scripts/map-gen/build.mjs (src/data/geometry). */
+export interface Geometry {
+  viewBox: number[];
+  /** Contorno do piso (path SVG, fill-rule evenodd). */
+  floor: string;
+  /** Relevo: um path por nível de altura, do mais baixo ao mais alto. */
+  relief: string[];
+  /** Caixas, carros e outros obstáculos. */
+  props: string;
+  /** Trechos "origem>destino"; mais de uma linha quando a rota muda de andar. */
+  routes: Record<string, number[][][]>;
+}
+
+export interface MapData extends MapSource {
+  geometry: Geometry;
 }
 
 /** Contagens por id de callout. */
 export type Counts = Record<string, number>;
 
-/** Um round salvo: e = inimigos vistos, d = mortes de aliados. */
+/**
+ * Um round salvo: e = inimigos mortos, d = aliados mortos, por callout.
+ * Os campos opcionais não existem em rounds gravados por versões antigas.
+ */
 export interface RoundRecord {
   e: Counts;
   d: Counts;
+  side?: Side;
+  /** Nome da estratégia usada. */
+  tactic?: string;
+  won?: boolean;
+}
+
+/** Partida encerrada. */
+export interface Match {
+  /** Data ISO do encerramento. */
+  date: string;
+  rounds: RoundRecord[];
 }
 
 /** Estado gravado em localStorage (chave `bombcall_cs2_pro_v2`). */
 export interface PersistedState {
   map: MapName;
+  /** Rounds da partida atual, por mapa. */
   history: Partial<Record<MapName, RoundRecord[]>>;
+  /** Partidas encerradas, por mapa. */
+  matches: Partial<Record<MapName, Match[]>>;
 }
 
-export type Screen = "home" | "app";
-export type Tab = "A" | "B" | "E";
+export type Mode = "play" | "round" | "stats";
 export type Filter = "Todas" | TacticType;
 export type MarkTarget = "enemy" | "ally";
-export type MarkAction = "add" | "del";
 
 /** Estado de interface, não persistido. */
 export interface UiState {
-  screen: Screen;
-  tab: Tab;
+  mode: Mode;
+  side: Side;
+  site: Site;
   filter: Filter;
-  selectedTactic: number;
+  /** Nome da estratégia aberta; null = a primeira da lista. */
+  selected: string | null;
   markTarget: MarkTarget;
-  markAction: MarkAction;
   curEnemy: Counts;
   curAlly: Counts;
-  armedReset: boolean;
-  slideIdx: number;
+  /** Estratégia do round em andamento; null = a que está aberta no playbook, "" = nenhuma. */
+  usedTactic: string | null;
 }

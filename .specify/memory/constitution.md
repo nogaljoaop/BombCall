@@ -30,8 +30,9 @@ terceiros. O projeto NÃO MUST coletar dados pessoais nem integrar com a API da 
 
 ### IV. Produto, Interface e Acessibilidade
 O uso é pessoal e interno; o app NÃO é público nem monetizado por enquanto. A interface MUST
-estar em português e inglês. O visual atual MUST ser mantido; apenas os mapas são redesenhados,
-com áreas bem delimitadas e fiéis ao jogo, sem retângulos sobrepostos. A interface MUST ser
+estar em português e inglês. O HTML legado é só um rascunho: a interface MUST ter identidade
+própria, sem reaproveitar o visual dele nem exibir marcas d'água ou créditos. Os mapas MUST ter
+áreas bem delimitadas e fiéis ao jogo, sem retângulos sobrepostos. A interface MUST ser
 operável por teclado, mouse e leitor de tela, e MUST ter desempenho fluido. Logos e artes
 oficiais da Valve/CS2 NÃO MUST ser usados sem autorização.
 
@@ -73,4 +74,7 @@ Cada plano MUST registrar, na tabela de Constitution Check, quais requisitos ent
 adia, indicando a feature que os entregará. Nenhuma feature MAY piorar o estado de conformidade
 existente.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
+Emenda 1.2.0 (2026-12-27): o princípio IV deixa de exigir o visual do legado, a pedido de um dos
+sócios. **Aprovação do segundo sócio: pendente.**
+
+**Version**: 1.2.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-27

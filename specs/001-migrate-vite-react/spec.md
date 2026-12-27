@@ -8,6 +8,10 @@
 
 **Input**: User description: "Migrar o BombCall do arquivo HTML único legado ("BombCall CS2 - Pro Edition.html") para um projeto Vite + React em vários arquivos, mantendo exatamente o comportamento e o visual atuais (mapas, estratégias de TR, seleção de mortes por round, armazenamento atual). Nenhuma dependência de CDN em tempo de execução: Tailwind e a fonte Barlow Semi Condensed devem ser empacotados no build, de modo que o app funcione offline. Deve funcionar bem no Firefox. Esta feature é só a migração de base (paridade com o app atual); não inclui backend Rust/Postgres, PWA, novas estratégias de CT, correção dos mapas nem estatísticas, que serão features separadas. Deve ter testes automatizados e código comentado, conforme a constitution."
 
+> **Nota (2026-12-27)**: depois da migração, duas correções pedidas pelo usuário substituem a paridade
+> em FR-004 e FR-013: na Cache, o Squeaky fica acima do Main A; e o round aceita no máximo 5
+> marcações por time. Não são regressões.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Usar o playbook de estratégias por mapa (Priority: P1)

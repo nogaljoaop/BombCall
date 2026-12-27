@@ -1,46 +1,67 @@
 // Leitura e escrita do estado persistido em localStorage.
-// Mesma chave do app legado, para aproveitar dados já salvos (contracts/local-storage.schema.json).
+// A chave é a mesma desde a primeira versão, para nenhum histórico salvo se perder.
 import { MAPS } from "../data";
-import type { MapName, PersistedState, RoundRecord } from "../data/types";
+import type { MapName, Match, PersistedState, RoundRecord } from "../data/types";
 
 export const STORAGE_KEY = "bombcall_cs2_pro_v2";
 
-/** Estado padrão: Mirage e histórico vazio. */
-export const defaultState = (): PersistedState => ({ map: "Mirage", history: {} });
+/** Cópia do valor que não deu para ler, feita antes que uma nova gravação o substitua. */
+export const BACKUP_KEY = `${STORAGE_KEY}_backup`;
 
-const isObject = (v: unknown): v is object => typeof v === "object" && v !== null && !Array.isArray(v);
+export const defaultState = (): PersistedState => ({ map: "Mirage", history: {}, matches: {} });
 
-/** Contagens válidas: ausentes, ou objeto com inteiros >= 0 (contracts/local-storage.schema.json). */
-const isCounts = (v: unknown) => v === undefined || (isObject(v) && Object.values(v).every((n) => Number.isInteger(n) && n >= 0));
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-const isRound = (v: unknown): v is RoundRecord => isObject(v) && isCounts((v as RoundRecord).e) && isCounts((v as RoundRecord).d);
+/** Contagens válidas: ausentes, ou objeto com inteiros >= 0. */
+const isCounts = (v: unknown) => v === undefined || (isObject(v) && Object.values(v).every((n) => Number.isInteger(n) && (n as number) >= 0));
 
-/**
- * Lê o estado salvo. Chave ausente, JSON inválido, mapa desconhecido ou
- * localStorage indisponível voltam ao padrão, sem lançar erro.
- */
+/** Limpa uma lista de rounds: descarta os inválidos e os campos opcionais fora do formato. */
+function readRounds(v: unknown): RoundRecord[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((r) => isObject(r) && isCounts(r.e) && isCounts(r.d)).map((r) => ({
+    e: r.e ?? {},
+    d: r.d ?? {},
+    ...(r.side === "TR" || r.side === "CT" ? { side: r.side } : {}),
+    ...(typeof r.tactic === "string" ? { tactic: r.tactic } : {}),
+    ...(typeof r.won === "boolean" ? { won: r.won } : {}),
+  }));
+}
+
+const readMatches = (v: unknown): Match[] =>
+  Array.isArray(v) ? v.filter((m) => isObject(m) && typeof m.date === "string").map((m) => ({ date: m.date, rounds: readRounds(m.rounds) })) : [];
+
+/** Aplica `read` a cada mapa conhecido de um objeto salvo. */
+const perMap = <T>(v: unknown, read: (x: unknown) => T): Partial<Record<MapName, T>> =>
+  isObject(v) ? Object.fromEntries(Object.entries(v).filter(([name, x]) => Object.hasOwn(MAPS, name) && Array.isArray(x)).map(([name, x]) => [name, read(x)])) : {};
+
+/** Lê o estado salvo sem nunca lançar erro. Um campo inválido não derruba os outros. */
 export function loadState(): PersistedState {
+  let raw: string | null = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (saved && typeof saved.map === "string" && Object.hasOwn(MAPS, saved.map)) {
-      const raw = saved.history && typeof saved.history === "object" && !Array.isArray(saved.history) ? saved.history : {};
-      // Dado corrompido: descarta mapas cujo histórico não seja lista e rounds inválidos, mantendo o resto.
-      const history = Object.fromEntries(
-        Object.entries(raw).flatMap(([name, rounds]) => (Array.isArray(rounds) ? [[name, rounds.filter(isRound)]] : [])),
-      );
-      return { map: saved.map as MapName, history };
+    raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return defaultState();
+    const saved: unknown = JSON.parse(raw);
+    if (isObject(saved)) {
+      const map = typeof saved.map === "string" && Object.hasOwn(MAPS, saved.map) ? (saved.map as MapName) : defaultState().map;
+      return { map, history: perMap(saved.history, readRounds), matches: perMap(saved.matches, readMatches) };
     }
   } catch {
-    // dado corrompido ou storage bloqueado: cai no padrão
+    // JSON corrompido ou storage bloqueado
+  }
+  try {
+    if (raw !== null) localStorage.setItem(BACKUP_KEY, raw);
+  } catch {
+    // sem espaço para a cópia: segue com o padrão
   }
   return defaultState();
 }
 
-/** Grava o estado; falhas (cota cheia, modo privado) são ignoradas em silêncio, como no legado. */
-export function saveState(state: PersistedState): void {
+/** Grava o estado; devolve false se o navegador recusar (cota cheia, modo privado). */
+export function saveState(state: PersistedState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch {
-    // ignorado de propósito
+    return false;
   }
 }

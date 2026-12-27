@@ -1,558 +1,128 @@
-// GERADO por scripts/extract-legacy-data.mjs a partir do app legado. Não editar à mão.
-import type { MapData } from "../types";
+// Nuke: callouts, bombs, bases e estratégias. Coordenadas em pixels do radar (0 a 1024).
+// Depois de mudar callouts ou rotas, rode: node scripts/map-gen/build.mjs
+import type { MapSource } from "../types.ts";
+import { tactics } from "../tactics.ts";
 
-export const nuke: MapData = {
-  geometry: `
-          <rect x="4" y="42" width="14" height="20" rx="2" class="map-spawn-t"/>
-          <rect x="82" y="34" width="14" height="20" rx="2" class="map-spawn-ct"/>
-          <!-- Lobby / Rampa / Cabana -->
-          <path d="M18,38 L44,38 L44,64 L18,64 Z" class="map-wall"/>
-          <!-- Fora -->
-          <path d="M24,10 L82,10 L82,26 L24,26 Z" class="map-wall"/>
-          <!-- Bomb A -->
-          <rect x="52" y="36" width="28" height="26" rx="2" class="map-wall"/>
-          <rect x="58" y="42" width="16" height="14" rx="1.5" class="map-site"/>
-          <text x="66" y="49" class="site-watermark">A</text>
-          <!-- Rampa / Bomb B -->
-          <path d="M36,68 L54,68 L54,90 L36,90 Z" class="map-wall"/>
-          <rect x="56" y="70" width="28" height="24" rx="2" class="map-wall"/>
-          <rect x="62" y="74" width="16" height="14" rx="1.5" class="map-site"/>
-          <text x="70" y="81" class="site-watermark">B</text>
-        `,
-
-  "accent": "#5ba4cf",
-  "bgGrad": "linear-gradient(135deg, #102030 0%, #16222f 55%, #0d141c 100%)",
-  "desc": "Mapa vertical de domínio de Fora e explosões no Lobby.",
-  "callouts": [
-    [
-      "tr",
-      "Base TR",
-      11,
-      52,
-      "t"
-    ],
-    [
-      "lobby",
-      "Lobby",
-      28,
-      50,
-      "m"
-    ],
-    [
-      "rampa",
-      "Rampa",
-      44,
-      78,
-      "b"
-    ],
-    [
-      "bombb",
-      "Bomb B (Sub)",
-      70,
-      82,
-      "b"
-    ],
-    [
-      "cabana",
-      "Cabana / Hut",
-      44,
-      54,
-      "a"
-    ],
-    [
-      "rangente",
-      "Rangente",
-      45,
-      38,
-      "a"
-    ],
-    [
-      "bomba",
-      "Bomb A",
-      66,
-      49,
-      "a"
-    ],
-    [
-      "fora",
-      "Fora / Yard",
-      46,
-      17,
-      "m"
-    ],
-    [
-      "secret",
-      "Secret",
-      74,
-      17,
-      "b"
-    ],
-    [
-      "heaven",
-      "Heaven",
-      87,
-      42,
-      "a"
-    ],
-    [
-      "ct",
-      "Mini / Main",
-      62,
-      28,
-      "m"
-    ]
+export const nuke: MapSource = {
+  name: "Nuke",
+  desc: "Dois andares: domínio do Fora por cima e queda no B por baixo.",
+  callouts: [
+    { id: "tr", name: "Base TR", x: 205, y: 558, zone: "t" },
+    { id: "lobby", name: "Lobby", x: 490, y: 548, zone: "m" },
+    { id: "radio", name: "Rádio", x: 512, y: 480, zone: "m" },
+    { id: "rampa", name: "Rampa", x: 612, y: 390, zone: "b" },
+    { id: "cabana", name: "Cabana", x: 550, y: 560, zone: "a" },
+    { id: "rangente", name: "Rangente", x: 545, y: 608, zone: "a" },
+    { id: "bomba", name: "Bomb A", x: 592, y: 530, zone: "a" },
+    { id: "heaven", name: "Heaven", x: 668, y: 472, zone: "a" },
+    { id: "mini", name: "Main", x: 590, y: 652, zone: "m" },
+    { id: "silo", name: "Silo", x: 470, y: 655, zone: "m" },
+    { id: "fora", name: "Fora", x: 600, y: 708, zone: "m" },
+    { id: "garagem", name: "Garagem", x: 755, y: 695, zone: "m" },
+    { id: "ct", name: "Base CT", x: 838, y: 472, zone: "m" },
+    { id: "secret", name: "Secret", x: 686, y: 1110, zone: "b", lower: true },
+    { id: "tunel", name: "Túnel", x: 570, y: 1069, zone: "b", lower: true },
+    { id: "decon", name: "Decon", x: 670, y: 912, zone: "b", lower: true },
+    { id: "bombb", name: "Bomb B", x: 585, y: 970, zone: "b", lower: true },
   ],
-  "tactics": {
-    "A": [
-      {
-        "name": "Execute A Padrão (Hut + Rangente)",
-        "type": "Execute",
-        "meta": "Explosão Clássica Lobby",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "cabana",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rangente",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "M",
-            "c": "cabana"
-          },
-          {
-            "t": "F",
-            "c": "rangente"
-          },
-          {
-            "t": "S",
-            "c": "heaven"
-          }
-        ],
-        "steps": [
-          "Molotov dentro do Hut/Cabana e abram a Porta Rangente com HE/Tiro.",
-          "Joguem flash saindo do Lobby para cegar quem segura atrás da nave.",
-          "1 jogador entra pela Cabana olhando o Heaven; o resto sai da Rangente."
-        ]
-      },
-      {
-        "name": "Parede de Smokes Fora + A",
-        "type": "Split",
-        "meta": "Meta Astralis / Vitality",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "fora",
-              "ct",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "cabana",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "fora"
-          },
-          {
-            "t": "S",
-            "c": "heaven"
-          },
-          {
-            "t": "F",
-            "c": "ct"
-          }
-        ],
-        "steps": [
-          "Alinhem a parede de smokes no Fora para cortar a visão da Garagem/Mini.",
-          "1 ou 2 entram pelo Mini/Main para flanquear o Bomb A.",
-          "Ao mesmo tempo o Lobby explode pela Cabana e Rangente."
-        ]
-      },
-      {
-        "name": "Default Controle de Fora",
-        "type": "Default",
-        "meta": "Obrigatório no Nuke",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "fora"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "fora"
-          },
-          {
-            "t": "M",
-            "c": "rampa"
-          }
-        ],
-        "steps": [
-          "Negue informação fora com smokes cedo.",
-          "Pescando o marcador do Fora ou da Rampa, defina o site."
-        ]
-      },
-      {
-        "name": "Fake Rampa + Explosão A",
-        "type": "Fake",
-        "meta": "Puxa Âncora do A",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rangente",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "rampa"
-          },
-          {
-            "t": "F",
-            "c": "rampa"
-          },
-          {
-            "t": "S",
-            "c": "heaven"
-          }
-        ],
-        "steps": [
-          "Solte utilitária pesada na Rampa fazendo muito barulho.",
-          "Recuem em segundos para o Lobby e estourem pela Rangente."
-        ]
-      },
-      {
-        "name": "Rush Rangente Rápido",
-        "type": "Contact",
-        "meta": "Round Forçado / Surpresa",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rangente",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "bomba"
-          }
-        ],
-        "steps": [
-          "Quebrem a porta com HE e saiam todos juntos pulando para o lado esquerdo.",
-          "Limpem o Heaven depois de plantar rápido no Bomb A."
-        ]
-      },
-      {
-        "name": "Pressão Heaven + Lobby",
-        "type": "Split",
-        "meta": "Corta a Rotação Superior",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "fora",
-              "heaven",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "cabana",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "fora"
-          },
-          {
-            "t": "M",
-            "c": "heaven"
-          }
-        ],
-        "steps": [
-          "Dupla do Fora sobe as escadas externas pressionando o Heaven.",
-          "Quando tirarem o jogador de cima, o Lobby entra livre no A."
-        ]
-      }
-    ],
-    "B": [
-      {
-        "name": "Secret (Parede de Smokes)",
-        "type": "Execute",
-        "meta": "Tática Mais Usada no Pro",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "fora",
-              "secret",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "fora"
-          },
-          {
-            "t": "S",
-            "c": "secret"
-          },
-          {
-            "t": "F",
-            "c": "bombb"
-          }
-        ],
-        "steps": [
-          "Façam a parede de smokes clássica no Fora.",
-          "Desçam em silêncio pela escada do Secret até o subsolo.",
-          "1 jogador fica no Lobby ouvindo a rotação da Rampa."
-        ]
-      },
-      {
-        "name": "Execute Rampa Direta",
-        "type": "Execute",
-        "meta": "Força Controle do B",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "M",
-            "c": "rampa"
-          },
-          {
-            "t": "F",
-            "c": "rampa"
-          },
-          {
-            "t": "S",
-            "c": "bombb"
-          }
-        ],
-        "steps": [
-          "Molotov no fundo da Rampa para tirar a mira cravada.",
-          "2 flashes altas saindo do rádio/lobby.",
-          "Entrem juntos descendo a rampa em direção ao Bomb B."
-        ]
-      },
-      {
-        "name": "Split B (Secret + Rampa)",
-        "type": "Split",
-        "meta": "Impossível de Segurar",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "fora",
-              "secret",
-              "bombb"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "fora"
-          },
-          {
-            "t": "F",
-            "c": "rampa"
-          }
-        ],
-        "steps": [
-          "3 jogadores descem pelo Secret via parede de smokes.",
-          "2 jogadores aguardam na entrada da Rampa.",
-          "Fechem o Bomb B simultaneamente pelos dois acessos."
-        ]
-      },
-      {
-        "name": "Fake A + Rampa",
-        "type": "Fake",
-        "meta": "Puxa Rotação para Cima",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "cabana"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "cabana"
-          },
-          {
-            "t": "F",
-            "c": "bomba"
-          },
-          {
-            "t": "M",
-            "c": "rampa"
-          }
-        ],
-        "steps": [
-          "Soltem flash e smoke na Cabana e Rangente.",
-          "Esperem 4 segundos e desçam todos pela Rampa para o B."
-        ]
-      },
-      {
-        "name": "Rush Rampa Anti-Eco",
-        "type": "Contact",
-        "meta": "Pressiona Sem Parar",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "rampa"
-          }
-        ],
-        "steps": [
-          "Corram direto pela Rampa sem dar tempo do CT descer da Cabana.",
-          "Plantem rápido perto das portas duplas."
-        ]
-      },
-      {
-        "name": "Vent Drop (Queda Duto) + Rampa",
-        "type": "Split",
-        "meta": "Jogada Plástico Pro",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "bomba",
-              "bombb"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "lobby",
-              "rampa",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "heaven"
-          },
-          {
-            "t": "F",
-            "c": "bomba"
-          }
-        ],
-        "steps": [
-          "Entrem rápido no A, quebrem o duto e caiam direto no B.",
-          "Sincronizem com um companheiro descendo pela Rampa."
-        ]
-      }
-    ]
-  }
+  sites: {
+    A: [[565,486],[617,486],[617,547],[565,547]],
+    B: [[551,940],[570,940],[592,957],[617,957],[617,1018],[551,1018]],
+  },
+  spawns: {
+    TR: [[157,536],[252,536],[252,567],[256,567],[256,598],[225,598],[225,577],[163,577],[163,596],[157,596]],
+    CT: [[782,452],[892,452],[892,505],[875,505],[860,493],[830,488],[800,495],[782,508]],
+  },
+  // Passagens que a malha do jogo não liga direto: porta da Cabana, pulo do Heaven e queda pelo duto.
+  links: {
+    "lobby>cabana": [[[490,548],[550,560]]],
+    "heaven>bomba": [[[668,472],[650,486]],[[610,516],[592,530]]],
+    "bomba>bombb": [[[592,530],[592,540]],[[585,948],[585,970]]],
+  },
+  tactics: [
+    // Ataque (TR)
+    ...tactics("TR", [
+      ["A", "Execute", "Execute A Padrão (Cabana + Rangente)", "Explosão pelo Lobby", "tr>lobby>cabana>bomba ; tr>lobby>rangente>bomba", "M@cabana F@rangente S@heaven", [
+        "Molotov dentro da Cabana e abram a porta Rangente a tiro.",
+        "Joguem flash saindo do Lobby para cegar quem segura o bomb.",
+        "1 jogador entra pela Cabana olhando o Heaven; o resto sai da Rangente.",
+      ]],
+      ["A", "Split", "Parede de Smokes Fora + A", "Fora + Lobby", "tr>fora>mini>bomba ; tr>lobby>cabana>bomba", "S@fora S@heaven F@mini", [
+        "Alinhem a parede de smokes no Fora para cortar a visão da Garagem.",
+        "1 ou 2 entram pelo Main para flanquear o Bomb A.",
+        "Ao mesmo tempo o Lobby explode pela Cabana e Rangente.",
+      ]],
+      ["A", "Default", "Default Controle de Fora", "Informação cedo", "tr>fora ; tr>lobby", "S@fora M@rampa", [
+        "Neguem informação no Fora com smokes cedo.",
+        "Peguem quem marca o Fora ou a Rampa e definam o bomb.",
+      ]],
+      ["A", "Fake", "Fake Rampa + Explosão A", "Puxa âncora do A", "~tr>lobby>rampa ; tr>lobby>rangente>bomba", "S@rampa F@rampa S@heaven", [
+        "Soltem utilitária pesada na Rampa fazendo muito barulho.",
+        "Recuem em segundos para o Lobby e estourem pela Rangente.",
+      ]],
+      ["A", "Contact", "Rush Rangente Rápido", "Round forçado / surpresa", "tr>lobby>rangente>bomba", "H@rangente F@bomba", [
+        "Quebrem a porta com HE e saiam todos juntos pulando para o lado esquerdo.",
+        "Limpem o Heaven depois de plantar rápido no Bomb A.",
+      ]],
+      ["A", "Split", "Pressão Heaven + Lobby", "Corta a rotação superior", "tr>fora>heaven>bomba ; tr>lobby>cabana>bomba", "S@fora M@heaven", [
+        "Dupla do Fora sobe as escadas externas pressionando o Heaven.",
+        "Quando tirarem o jogador de cima, o Lobby entra livre no A.",
+      ]],
+      ["B", "Execute", "Secret (Parede de Smokes)", "Queda silenciosa", "tr>fora>secret>bombb", "S@fora S@secret F@bombb", [
+        "Façam a parede de smokes clássica no Fora.",
+        "Desçam em silêncio pela escada do Secret até o subsolo.",
+        "1 jogador fica no Lobby ouvindo a rotação da Rampa.",
+      ]],
+      ["B", "Execute", "Execute Rampa Direta", "Força controle do B", "tr>lobby>rampa>bombb", "M@rampa F@rampa S@bombb", [
+        "Molotov no fundo da Rampa para tirar a mira cravada.",
+        "2 flashes altas saindo do Rádio.",
+        "Entrem juntos descendo a rampa em direção ao Bomb B.",
+      ]],
+      ["B", "Split", "Split B (Secret + Rampa)", "Pressiona dois lados", "tr>fora>secret>bombb ; tr>lobby>rampa>bombb", "S@fora F@rampa", [
+        "3 jogadores descem pelo Secret via parede de smokes.",
+        "2 jogadores aguardam na entrada da Rampa.",
+        "Fechem o Bomb B simultaneamente pelos dois acessos.",
+      ]],
+      ["B", "Fake", "Fake A + Rampa", "Puxa rotação para cima", "~tr>lobby>cabana ; tr>lobby>rampa>bombb", "S@cabana F@rangente M@rampa", [
+        "Soltem flash e smoke na Cabana e Rangente.",
+        "Esperem 4 segundos e desçam todos pela Rampa para o B.",
+      ]],
+      ["B", "Contact", "Rush Rampa Anti-Eco", "Pressiona sem parar", "tr>lobby>rampa>bombb", "F@rampa", [
+        "Corram direto pela Rampa sem dar tempo do CT descer da Cabana.",
+        "Plantem rápido perto das portas duplas.",
+      ]],
+      ["B", "Split", "Vent Drop (queda pelo duto) + Rampa", "Jogada ensaiada", "tr>lobby>bomba>bombb ; tr>lobby>rampa>bombb", "S@heaven F@bomba", [
+        "Entrem rápido no A, quebrem o duto e caiam direto no B.",
+        "Sincronizem com um companheiro descendo pela Rampa.",
+      ]],
+    ]),
+    // Defesa (CT)
+    ...tactics("CT", [
+      ["A", "Setup", "Heaven + Cabana", "Segura a explosão", "ct>heaven ; ct>mini>bomba", "M@cabana S@rangente", [
+        "Heaven tem a visão do bomb todo e avisa a quantidade.",
+        "Quem joga embaixo segura Cabana com molotov e recua para o Main.",
+        "Rampa e Fora só rotacionam com a confirmação do Heaven.",
+      ]],
+      ["B", "Setup", "Âncora da Rampa", "Rampa + Secret", "ct>heaven>rampa ; ct>garagem>secret", "M@rampa F@rampa", [
+        "Quem está na Rampa joga recuado e usa a molotov para ganhar tempo.",
+        "O jogador do Secret escuta a escada e avisa a queda.",
+        "Perderam a Rampa: recuem para o Decon e esperem a retomada.",
+      ]],
+      ["A", "Agressão", "Domínio do Fora", "AWP na Garagem", "ct>garagem ; ct>fora", "S@silo F@fora", [
+        "AWP abre da Garagem com flash do companheiro.",
+        "Smoke perto do Silo fecha o avanço para o Secret.",
+        "Conseguiram o abate, recuem: não troquem no aberto.",
+      ]],
+      ["B", "Retake", "Retomada B pelo Decon", "Portas + Rampa", "ct>garagem>secret>decon>bombb ; ct>heaven>rampa>bombb", "F@bombb M@bombb", [
+        "Três descem pelo Secret e juntam no Decon; um vem pela Rampa para dividir a mira.",
+        "Flash pelas portas e entrada em dupla.",
+        "Confiram os cantos de trás antes do defuse.",
+      ]],
+      ["A", "Retake", "Retomada A por Heaven e Main", "De cima e de baixo", "ct>heaven>bomba ; ct>mini>bomba", "F@bomba M@cabana S@rangente", [
+        "Heaven limpa de cima enquanto dois entram pelo Main.",
+        "Smoke na Rangente e molotov na Cabana isolam o Lobby.",
+        "Defuse só com o Lobby coberto.",
+      ]],
+    ]),
+  ],
 };

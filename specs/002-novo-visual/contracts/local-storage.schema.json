@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bombcall-local-storage-v2-matches",
+  "title": "BombCall persisted state (localStorage key: bombcall_cs2_pro_v2)",
+  "type": "object",
+  "required": [
+    "map",
+    "history"
+  ],
+  "properties": {
+    "map": {
+      "type": "string",
+      "enum": [
+        "Mirage",
+        "Inferno",
+        "Nuke",
+        "Ancient",
+        "Anubis",
+        "Cache",
+        "Dust II"
+      ]
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/round"
+        }
+      }
+    },
+    "matches": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "date",
+            "rounds"
+          ],
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "rounds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/round"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "round": {
+      "type": "object",
+      "properties": {
+        "e": {
+          "$ref": "#/$defs/counts"
+        },
+        "d": {
+          "$ref": "#/$defs/counts"
+        },
+        "side": {
+          "enum": [
+            "TR",
+            "CT"
+          ]
+        },
+        "tactic": {
+          "type": "string"
+        },
+        "won": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

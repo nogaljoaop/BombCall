@@ -1,132 +1,211 @@
-// Mapa tático em SVG (coordenadas 0–100): geometria, rotas e utilitários da estratégia
-// selecionada e os callouts com pontos duplos (vermelho = inimigo, azul = aliado morto).
-// Na aba Fim do Round os pontos mostram o round atual e viram botões; nas demais, a soma dos
-// últimos 3 rounds salvos.
-import type { Counts, MapData, RoundRecord, Tactic } from "../data/types";
-
-/** Cores dos utilitários: S = smoke, M = molotov, F = flash. */
-const UTIL_COLOR = { S: "#cbd5e1", M: "#f97316", F: "#facc15" } as const;
+// Mapa tático em SVG: piso com relevo, obstáculos, bombs e bases; por cima, a estratégia aberta
+// (modo play), as marcações do round (modo round) ou o acumulado de mortes (modo stats).
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Counts, MapData, MarkTarget, Mode, Point, Side, Tactic, UtilType } from "../data/types";
+import { placeLabels, type Box } from "../lib/labels";
+import { joinSegments, roundedPath } from "../lib/path";
+import { UtilShape } from "./UtilIcon";
 
 interface Props {
   map: MapData;
-  /** Estratégia cujas rotas e utilitários são desenhados; ausente na aba Fim do Round. */
+  mode: Mode;
+  side: Side;
   tactic?: Tactic;
-  /** Aba Fim do Round: callouts clicáveis, com as marcações atuais. */
-  isEnd?: boolean;
-  /** Histórico do mapa (só os 3 últimos rounds entram fora da aba Fim do Round). */
-  history?: RoundRecord[];
-  curEnemy?: Counts;
-  curAlly?: Counts;
-  onMark?: (id: string) => void;
+  /** Mortes por callout (marcações do round ou estatísticas). */
+  enemy: Counts;
+  ally: Counts;
+  markTarget: MarkTarget;
+  onMark: (id: string) => void;
 }
 
-export default function TacticalMap({ map, tactic, isEnd = false, history = [], curEnemy = {}, curAlly = {}, onMark }: Props) {
-  const last3 = history.slice(-3);
-  const byId = new Map(map.callouts.map((c) => [c[0], c]));
+const poly = (pts: Point[]) => pts.map((p) => p.join(",")).join(" ");
+const center = (pts: Point[]): Point => {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+};
+/** Pontos cujo nome já aparece na própria área (bombs e bases). */
+const NAMED_AREAS = new Set(["bomba", "bombb", "tr", "ct"]);
+
+export default function TacticalMap({ map, mode, side, tactic, enemy, ally, markTarget, onMark }: Props) {
+  const { geometry, callouts } = map;
+  const [vx, vy, vw, vh] = geometry.viewBox;
+  const svg = useRef<SVGSVGElement>(null);
+  // Unidades do mapa por pixel de tela: mantém texto e ícones legíveis em qualquer tamanho.
+  const [unit, setUnit] = useState(1);
+  useLayoutEffect(() => {
+    const el = svg.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width && height) setUnit(Math.max(vw / width, vh / height));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [vw, vh]);
+
+  const byId = useMemo(() => new Map(callouts.map((c) => [c.id, c])), [callouts]);
+  const marking = mode === "round";
+  const play = mode === "play" ? tactic : undefined;
+
+  // Utilitárias no mesmo callout ficam lado a lado, acima do ponto.
+  const utils = useMemo(() => {
+    const at = new Map<string, UtilType[]>();
+    for (const u of play?.utils ?? []) at.set(u.c, [...(at.get(u.c) ?? []), u.t]);
+    return [...at].flatMap(([id, types]) => {
+      const c = byId.get(id);
+      return c ? types.map((t, i) => ({ t, x: c.x, y: c.y, dx: (i - (types.length - 1) / 2) * 25 })) : [];
+    });
+  }, [play, byId]);
+
+  // Marcação: raio fixo no round; proporcional às mortes nas estatísticas.
+  const maxDeaths = Math.max(1, ...Object.values(enemy), ...Object.values(ally));
+  const radiusOf = (n: number) => (n ? (mode === "stats" ? 8 + 12 * Math.sqrt(n / maxDeaths) : 9) * unit : 0);
+
+  // Em tela pequena só entram os nomes que importam para a estratégia aberta.
+  const crowded = unit > 1.7;
+  const font = (crowded ? 10 : 12) * unit;
+  const dot = 3.2 * unit;
+  const labels = useMemo(() => {
+    const used = play && new Set([...play.routes.flatMap((r) => r.p), ...play.utils.map((u) => u.c)]);
+    const shown = callouts.filter((c) => (marking || !NAMED_AREAS.has(c.id)) && (!crowded || marking || !used || used.has(c.id)));
+    return placeLabels(
+      shown.map((c) => ({ ...c, gap: mode === "stats" ? Math.max(6 * unit, radiusOf(Math.max(enemy[c.id] ?? 0, ally[c.id] ?? 0)) + unit) : (marking ? 9 : 6) * unit })),
+      font,
+      utils.map((u): Box => [u.x + (u.dx - 12) * unit, u.y - 31 * unit, u.x + (u.dx + 12) * unit, u.y - 7 * unit]),
+    );
+  }, [callouts, play, crowded, marking, mode, font, unit, utils, enemy, ally]);
+
+  const routes = useMemo(
+    () => play?.routes.map((r) => ({ fake: r.fake, lines: joinSegments(r.p.slice(1).map((to, i) => geometry.routes[`${r.p[i]}>${to}`] ?? [])) })) ?? [],
+    [play, geometry],
+  );
+  const foe: Side = side === "TR" ? "CT" : "TR";
+  // No round a cor é a do lado que morreu; nas estatísticas os lados se misturam, então é baixa (verde) e perda (vermelho).
+  const [foeFill, allyFill] = mode === "stats" ? ["fill-kill", "fill-loss"] : [`fill-${foe}`, `fill-${side}`];
 
   return (
-    <svg className="map-svg" viewBox="-2 -2 104 104">
+    <svg ref={svg} className="map" data-mode={mode} viewBox={geometry.viewBox.join(" ")} role="group" aria-label={`Mapa ${map.name}`}>
       <defs>
-        <marker id="arrow-solid" viewBox="0 0 6 6" refX="4.8" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto">
-          <path d="M0 0L6 3L0 6z" fill="#f0b638" />
+        <marker id="arrow" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="3.4" markerHeight="3.4" orient="auto">
+          <path d="M0,0L8,4L0,8L2,4Z" className={`fill-${side}`} />
         </marker>
-        <marker id="arrow-fake" viewBox="0 0 6 6" refX="4.8" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto">
-          <path d="M0 0L6 3L0 6z" fill="#93c5fd" />
+        <marker id="arrow-fake" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="3.8" markerHeight="3.8" orient="auto">
+          <path d="M0,0L8,4L0,8L2,4Z" className="fill-fake" />
         </marker>
+        <clipPath id="floor-clip">
+          <path d={geometry.floor} clipRule="evenodd" />
+        </clipPath>
       </defs>
 
-      {/* Geometria estática empacotada no build (sem entrada de usuário): ver research.md, item 3. */}
-      <g dangerouslySetInnerHTML={{ __html: map.geometry }} />
+      {/* Piso, relevo (cada nível clareia um pouco) e obstáculos. */}
+      <path d={geometry.floor} className="floor" />
+      <g clipPath="url(#floor-clip)">
+        {geometry.relief.map((d, i) => (
+          <path key={i} d={d} className="relief" />
+        ))}
+        {(["TR", "CT"] as const).map((s) => (
+          <polygon key={s} points={poly(map.spawns[s])} className={`spawn spawn-${s}`} />
+        ))}
+        {(["A", "B"] as const).map((s) => (
+          <polygon key={s} points={poly(map.sites[s])} className="site" />
+        ))}
+      </g>
+      <path d={geometry.props} className="props" />
+      <path d={geometry.floor} className="walls" />
 
-      {tactic?.routes.map((r, i) => {
-        // Ids desconhecidos são ignorados, como no legado.
-        const points = r.p
-          .map((id) => byId.get(id))
-          .filter((c) => c !== undefined)
-          .map((c) => `${c[2]},${c[3]}`)
-          .join(" ");
-        return r.fake ? (
-          <polyline
-            key={i}
-            points={points}
-            fill="none"
-            stroke="#93c5fd"
-            strokeWidth="1.25"
-            strokeDasharray="2.4 1.8"
-            className="route-dash"
-            opacity="0.85"
-            markerEnd="url(#arrow-fake)"
-          />
-        ) : (
-          <polyline
-            key={i}
-            points={points}
-            fill="none"
-            stroke="#f0b638"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            markerEnd="url(#arrow-solid)"
-          />
-        );
-      })}
-
-      {tactic?.utils.map((u, i) => {
-        const c = byId.get(u.c);
-        if (!c) return null;
-        const ux = c[2] + (u.t === "S" ? -3.8 : u.t === "M" ? 3.8 : 0);
-        const uy = c[3] - 4.2;
+      {(["A", "B"] as const).map((s) => {
+        const [x, y] = center(map.sites[s]);
         return (
-          <g key={i}>
-            <circle cx={ux} cy={uy} r="2.2" fill={UTIL_COLOR[u.t]} stroke="#0d141c" strokeWidth="0.45" />
-            <text x={ux} y={uy} className="util-label">
-              {u.t}
-            </text>
-          </g>
+          <text key={s} x={x} y={y} className="site-letter" fontSize={Math.max(44, 24 * unit)}>
+            {s}
+          </text>
         );
       })}
+      {!marking &&
+        (["TR", "CT"] as const).map((s) => {
+          const [x, y] = center(map.spawns[s]);
+          return (
+            <text key={s} x={x} y={y} className={`spawn-name fill-${s}`} fontSize={15 * unit}>
+              {s}
+            </text>
+          );
+        })}
 
-      {map.callouts.map(([id, name, x, y]) => {
-        const enemy = isEnd ? (curEnemy[id] ?? 0) : last3.reduce((a, r) => a + (r.e?.[id] ?? 0), 0);
-        const ally = isEnd ? (curAlly[id] ?? 0) : last3.reduce((a, r) => a + (r.d?.[id] ?? 0), 0);
-        // Fora da aba Fim do Round o callout é só visual; nela vira botão (teclado e leitor de tela).
-        const a11y = isEnd
+      {routes.map((r, i) =>
+        r.lines.map((line, k) => {
+          const d = roundedPath(line, 14);
+          const last = k === r.lines.length - 1;
+          const next = r.lines[k + 1]?.[0];
+          return (
+            <g key={`${tactic!.name}-${i}-${k}`} className={r.fake ? "route route-fake" : `route stroke-${side}`} data-route={k === 0 ? "" : undefined}>
+              <path d={d} className="route-casing" strokeWidth={7 * unit} />
+              <path d={d} className="route-line" pathLength={r.fake ? undefined : 1} strokeWidth={3.2 * unit} markerEnd={last ? `url(#${r.fake ? "arrow-fake" : "arrow"})` : undefined} />
+              {/* Troca de andar: liga as duas plantas com uma linha pontilhada. */}
+              {next && <path d={`M${line.at(-1)}L${next}`} className="route-floor-change" strokeWidth={1.6 * unit} />}
+            </g>
+          );
+        }),
+      )}
+
+      {/* Área coberta por smoke e molotov, por baixo dos nomes. */}
+      {utils.map((u, i) => (u.t === "S" || u.t === "M" ? <circle key={i} cx={u.x} cy={u.y} r={u.t === "S" ? 27 : 21} className={`cover cover-${u.t}`} /> : null))}
+
+      {callouts.map((c) => {
+        const [e, a] = [enemy[c.id] ?? 0, ally[c.id] ?? 0];
+        // Só no modo round o callout é um botão (mouse, toque, teclado e leitor de tela).
+        const button = marking
           ? {
               role: "button",
               tabIndex: 0,
-              "aria-label": `${name}: ${enemy} inimigo(s), ${ally} aliado(s) morto(s)`,
-              onClick: () => onMark?.(id),
-              onKeyDown: (e: React.KeyboardEvent) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onMark?.(id);
-                }
+              "aria-label": `${c.name}: ${e} inimigo(s), ${a} aliado(s)`,
+              onClick: () => onMark(c.id),
+              onKeyDown: (ev: React.KeyboardEvent) => {
+                if (ev.key !== "Enter" && ev.key !== " ") return;
+                ev.preventDefault();
+                onMark(c.id);
               },
             }
           : {};
+        const spread = e && a ? 1 : 0;
         return (
-          <g key={id} data-callout={id} style={{ cursor: isEnd ? "pointer" : "default" }} {...a11y}>
-            {/* Hitbox invisível grande para toque fácil no celular */}
-            <circle cx={x} cy={y} r="6.8" fill="transparent" />
-            <circle cx={x} cy={y} r="1.45" fill="#70879e" stroke="#0d141c" strokeWidth="0.4" />
-            {(enemy > 0 || isEnd) && (
-              <>
-                <circle cx={x - 2.6} cy={y} r={enemy > 0 ? 2.45 : 1.7} fill={enemy > 0 ? "#ff4d4f" : "rgba(255,77,79,0.22)"} stroke="#0d141c" strokeWidth="0.4" />
-                {enemy > 0 && <text x={x - 2.6} y={y} className="badge-num">{enemy}</text>}
-              </>
+          <g key={c.id} data-callout={c.id} className={marking ? "callout callout-button" : "callout"} {...button}>
+            {marking && <circle cx={c.x} cy={c.y} r={Math.max(19, 17 * unit)} fill="transparent" />}
+            {(marking || !NAMED_AREAS.has(c.id)) && <circle cx={c.x} cy={c.y} r={marking ? 5.5 * unit : dot} className={marking ? `dot target-${markTarget === "enemy" ? foe : side}` : "dot"} />}
+            {mode !== "play" && e > 0 && (
+              <g transform={`translate(${c.x - spread * radiusOf(e)} ${c.y})`} className={`death ${foeFill}`}>
+                <circle r={radiusOf(e)} />
+                <text fontSize={11 * unit}>{e}</text>
+              </g>
             )}
-            {(ally > 0 || isEnd) && (
-              <>
-                <circle cx={x + 2.6} cy={y} r={ally > 0 ? 2.45 : 1.7} fill={ally > 0 ? "#3b82f6" : "rgba(59,130,246,0.22)"} stroke="#0d141c" strokeWidth="0.4" />
-                {ally > 0 && <text x={x + 2.6} y={y} className="badge-num">{ally}</text>}
-              </>
+            {mode !== "play" && a > 0 && (
+              <g transform={`translate(${c.x + spread * radiusOf(a)} ${c.y})`} className={`death ${allyFill}`}>
+                <circle r={radiusOf(a)} />
+                <text fontSize={11 * unit}>{a}</text>
+              </g>
             )}
-            <text x={x} y={y + 5.2} className="callout-label">
-              {name}
-            </text>
+            {/* Por cima das mortes, para o foco do teclado nunca sumir. */}
+            {marking && <circle cx={c.x} cy={c.y} r={(e && a ? 21 : 13) * unit} strokeWidth={2.5 * unit} className="focus-ring" />}
           </g>
         );
       })}
+
+      {labels.map((l) => (
+        <text key={l.id} x={l.tx} y={l.ty} textAnchor={l.anchor} fontSize={font} strokeWidth={3 * unit} className="label">
+          {l.name}
+        </text>
+      ))}
+
+      {utils.map((u, i) => (
+        <g key={i} data-util={u.t} transform={`translate(${u.x + u.dx * unit} ${u.y - 19 * unit}) scale(${unit})`}>
+          <circle r="11.5" className="util-chip" />
+          <g transform="scale(0.82)">
+            <UtilShape type={u.t} />
+          </g>
+        </g>
+      ))}
     </svg>
   );
 }

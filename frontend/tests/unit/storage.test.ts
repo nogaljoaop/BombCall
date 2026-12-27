@@ -1,71 +1,53 @@
-// Testes de storage.ts: valores inválidos, storage quebrado e formato do legado.
+// Persistência: dados antigos continuam legíveis, lixo é descartado e falhas não quebram o app.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STORAGE_KEY, defaultState, loadState, saveState } from "../../src/lib/storage";
+import { BACKUP_KEY, STORAGE_KEY, defaultState, loadState, saveState } from "../../src/lib/storage";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
+const store = (v: unknown) => localStorage.setItem(STORAGE_KEY, typeof v === "string" ? v : JSON.stringify(v));
 
 describe("loadState", () => {
-  it("chave ausente volta ao padrão", () => {
-    expect(loadState()).toEqual({ map: "Mirage", history: {} });
-  });
-
-  it("JSON corrompido volta ao padrão", () => {
-    localStorage.setItem(STORAGE_KEY, "{não é json");
+  it.each([["ausente", null], ["corrompido", "{x"], ["que não é objeto", "3"]])("%s volta ao padrão", (_n, v) => {
+    if (v) store(v);
     expect(loadState()).toEqual(defaultState());
+    expect(localStorage.getItem(BACKUP_KEY)).toBe(v); // o ilegível fica guardado
   });
 
-  it("mapa inexistente volta ao padrão", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Vertigo", history: { Vertigo: [] } }));
-    expect(loadState()).toEqual(defaultState());
+  it("mapa inválido não apaga o histórico", () => {
+    const history = { Mirage: [{ e: { meio: 1 }, d: {} }] };
+    store({ map: "Train", history });
+    expect(loadState()).toEqual({ map: "Mirage", history, matches: {} });
   });
 
-  it("localStorage que lança erro volta ao padrão", () => {
+  it("lê o histórico gravado pela versão antiga sem perda", () => {
+    const history = { "Dust II": [{ e: { meio: 2 }, d: { ct: 1 } }, { e: {}, d: { bombb: 3 } }], Mirage: [] };
+    store({ map: "Dust II", history });
+    expect(loadState()).toEqual({ map: "Dust II", history, matches: {} });
+  });
+
+  it("descarta rounds e campos inválidos e mantém o resto", () => {
+    const ok = { e: { bombb: 2 }, d: {}, side: "CT", won: true, tactic: "X" };
+    const bad = [null, 7, [], { e: null }, { e: { a: -1 } }, { d: { a: "1" } }, { e: { a: 1.5 } }];
+    store({ map: "Mirage", history: { Mirage: [...bad, ok, { e: {}, d: {}, side: "XX", won: 1, tactic: 3 }], Nuke: "x", Vertigo: [] }, matches: { Mirage: [null, { date: 1 }, { date: "2026", rounds: [ok, null] }] } });
+    expect(loadState()).toEqual({ map: "Mirage", history: { Mirage: [ok, { e: {}, d: {} }] }, matches: { Mirage: [{ date: "2026", rounds: [ok] }] } });
+  });
+
+  it("storage bloqueado volta ao padrão", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("bloqueado");
     });
     expect(loadState()).toEqual(defaultState());
   });
-
-  it("lê um valor no formato do legado sem perda", () => {
-    const legacy = { map: "Inferno", history: { Inferno: [{ e: { meio: 2 }, d: { ct: 1 } }] } };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
-    expect(loadState()).toEqual(legacy);
-  });
-
-  it("history inválido vira objeto vazio mantendo o mapa", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Nuke", history: [1] }));
-    expect(loadState()).toEqual({ map: "Nuke", history: {} });
-  });
 });
 
 describe("saveState", () => {
-  it("grava e relê o mesmo estado", () => {
-    const s = { map: "Cache" as const, history: { Cache: [{ e: { a: 1 }, d: {} }] } };
-    saveState(s);
+  it("grava e relê; avisa quando o navegador recusa", () => {
+    const s = { map: "Cache" as const, history: { Cache: [{ e: { a: 1 }, d: {} }] }, matches: {} };
+    expect(saveState(s)).toBe(true);
     expect(loadState()).toEqual(s);
-  });
-
-  it("falha ao gravar é ignorada em silêncio", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("cheio");
     });
-    expect(() => saveState(defaultState())).not.toThrow();
-  });
-});
-
-describe("storage: dados corrompidos e gravação (revisão da fase 5)", () => {
-  it("descarta histórico de mapa que não seja lista e mantém o resto", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Mirage", history: { Mirage: "x", Nuke: [{ e: {}, d: {} }] } }));
-    expect(loadState()).toEqual({ map: "Mirage", history: { Nuke: [{ e: {}, d: {} }] } });
-  });
-});
-
-describe("storage: rounds inválidos (T047)", () => {
-  it("descarta rounds fora do formato do contrato e mantém os válidos", () => {
-    const valid = { e: { bombb: 2 }, d: {} };
-    const invalid = [null, 7, "x", [], { e: null }, { e: [] }, { d: "abc" }, { e: { bombb: -1 } }, { d: { bombb: "1" } }, { e: { bombb: 1.5 } }];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Mirage", history: { Mirage: [...invalid, valid] } }));
-    expect(loadState().history.Mirage).toEqual([valid]);
+    expect(saveState(s)).toBe(false);
   });
 });

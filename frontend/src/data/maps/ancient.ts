@@ -1,512 +1,115 @@
-// GERADO por scripts/extract-legacy-data.mjs a partir do app legado. Não editar à mão.
-import type { MapData } from "../types";
+// Ancient: callouts, bombs, bases e estratégias. Coordenadas em pixels do radar (0 a 1024).
+// Depois de mudar callouts ou rotas, rode: node scripts/map-gen/build.mjs
+import type { MapSource } from "../types.ts";
+import { tactics } from "../tactics.ts";
 
-export const ancient: MapData = {
-  geometry: `
-          <rect x="38" y="86" width="24" height="10" rx="2" class="map-spawn-t"/>
-          <rect x="38" y="6" width="24" height="10" rx="2" class="map-spawn-ct"/>
-          <!-- Meio -->
-          <path d="M40,34 L60,34 L60,68 L40,68 Z" class="map-wall"/>
-          <!-- Bomb A -->
-          <rect x="8" y="10" width="24" height="28" rx="2" class="map-wall"/>
-          <rect x="12" y="14" width="16" height="18" rx="1.5" class="map-site"/>
-          <text x="20" y="23" class="site-watermark">A</text>
-          <!-- Main A / Donut -->
-          <path d="M8,44 L24,44 L24,78 L8,78 Z" class="map-wall"/>
-          <path d="M26,32 L40,32 L40,46 L26,46 Z" class="map-wall"/>
-          <!-- Bomb B -->
-          <rect x="68" y="10" width="24" height="28" rx="2" class="map-wall"/>
-          <rect x="72" y="14" width="16" height="18" rx="1.5" class="map-site"/>
-          <text x="80" y="23" class="site-watermark">B</text>
-          <!-- Rampa B / Cave -->
-          <path d="M76,44 L92,44 L92,78 L76,78 Z" class="map-wall"/>
-          <path d="M60,38 L76,38 L76,56 L60,56 Z" class="map-wall"/>
-        `,
-
-  "accent": "#55a86b",
-  "bgGrad": "linear-gradient(135deg, #11241a 0%, #16222f 55%, #0d141c 100%)",
-  "desc": "Briga brutal pelo Meio e execuções pesadas de Smoke no B.",
-  "callouts": [
-    [
-      "tr",
-      "Base TR",
-      50,
-      91,
-      "t"
-    ],
-    [
-      "ct",
-      "Base CT",
-      50,
-      11,
-      "m"
-    ],
-    [
-      "meio",
-      "Meio",
-      50,
-      54,
-      "m"
-    ],
-    [
-      "maina",
-      "Main A",
-      16,
-      62,
-      "a"
-    ],
-    [
-      "bomba",
-      "Bomb A",
-      20,
-      23,
-      "a"
-    ],
-    [
-      "donut",
-      "Donut / Templo",
-      33,
-      39,
-      "a"
-    ],
-    [
-      "cave",
-      "Caverna / Jaguar",
-      68,
-      46,
-      "b"
-    ],
-    [
-      "rampab",
-      "Rampa B",
-      84,
-      62,
-      "b"
-    ],
-    [
-      "bombb",
-      "Bomb B",
-      80,
-      23,
-      "b"
-    ]
+export const ancient: MapSource = {
+  name: "Ancient",
+  desc: "Quem ganha o Meio escolhe entre Donut e Caverna.",
+  callouts: [
+    { id: "tr", name: "Base TR", x: 496, y: 892, zone: "t" },
+    { id: "ct", name: "Base CT", x: 518, y: 155, zone: "m" },
+    { id: "meio", name: "Meio", x: 495, y: 535, zone: "m" },
+    { id: "topo", name: "Topo Meio", x: 486, y: 372, zone: "m" },
+    { id: "maina", name: "Main A", x: 230, y: 500, zone: "a" },
+    { id: "donut", name: "Donut", x: 315, y: 436, zone: "a" },
+    { id: "bomba", name: "Bomb A", x: 305, y: 267, zone: "a" },
+    { id: "fundoa", name: "Fundo A", x: 190, y: 300, zone: "a" },
+    { id: "templo", name: "Templo", x: 313, y: 165, zone: "a" },
+    { id: "cave", name: "Caverna", x: 678, y: 430, zone: "b" },
+    { id: "rampab", name: "Rampa B", x: 820, y: 585, zone: "b" },
+    { id: "bombb", name: "Bomb B", x: 788, y: 420, zone: "b" },
+    { id: "beco", name: "Beco", x: 650, y: 262, zone: "b" },
+    { id: "fundob", name: "Fundo B", x: 848, y: 300, zone: "b" },
   ],
-  "tactics": {
-    "A": [
-      {
-        "name": "Default Controle de Meio",
-        "type": "Default",
-        "meta": "Padrão Ancient Pro",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "maina"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "rampab"
-            ],
-            "fake": true
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "meio"
-          },
-          {
-            "t": "M",
-            "c": "donut"
-          }
-        ],
-        "steps": [
-          "Briguem pelo Meio com 3 jogadores usando HE e smoke no Red Room.",
-          "Com o Meio dominado, você controla tanto o Donut (A) quanto a Caverna (B)."
-        ]
-      },
-      {
-        "name": "Execute A Padrão (Main)",
-        "type": "Execute",
-        "meta": "3 Smokes Limpas",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "S",
-            "c": "donut"
-          },
-          {
-            "t": "F",
-            "c": "maina"
-          }
-        ],
-        "steps": [
-          "Smokes no CT e no Donut saindo da entrada do Main A.",
-          "Pop-flash alta por cima da parede do Main.",
-          "Entry limpa o fundo/canto escuro e planta protegido."
-        ]
-      },
-      {
-        "name": "Split A pelo Donut",
-        "type": "Split",
-        "meta": "Quebra Defesa de A",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "donut",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "M",
-            "c": "donut"
-          }
-        ],
-        "steps": [
-          "Tomem o Meio e avancem pelo Donut com molotov e flash.",
-          "Grupo do Main aguarda o contato para sair junto."
-        ]
-      },
-      {
-        "name": "Fake B + Explosão A",
-        "type": "Fake",
-        "meta": "Puxa Rotação",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "rampab",
-              "bombb"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "cave"
-          },
-          {
-            "t": "F",
-            "c": "rampab"
-          },
-          {
-            "t": "S",
-            "c": "ct"
-          }
-        ],
-        "steps": [
-          "1 jogador faz barulho com utilitária na Rampa B.",
-          "O time aguarda calado no Main A e explode após a rotação."
-        ]
-      },
-      {
-        "name": "Contato Silencioso Main A",
-        "type": "Contact",
-        "meta": "Surpresa Sem Som",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "bomba"
-          }
-        ],
-        "steps": [
-          "Andem no Shift até a boca do Main A e abram rápido sem smoke antes.",
-          "Ideal contra adversários que dependem de utilitária reativa."
-        ]
-      },
-      {
-        "name": "Pressão CT (Meio-Templo)",
-        "type": "Split",
-        "meta": "Corta Retake",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "ct",
-              "bomba"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "maina",
-              "bomba"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "donut"
-          },
-          {
-            "t": "F",
-            "c": "ct"
-          }
-        ],
-        "steps": [
-          "Avancem pelo Meio em direção ao CT enquanto 2 pressionam o Main.",
-          "Peguem os defensores do A presos dentro do site."
-        ]
-      }
-    ],
-    "B": [
-      {
-        "name": "Execute B Padrão (Rampa)",
-        "type": "Execute",
-        "meta": "Meta Dominante no B",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "rampab",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "cave"
-          },
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "F",
-            "c": "rampab"
-          }
-        ],
-        "steps": [
-          "Smokes na Caverna e no Long/Short CT.",
-          "Flash por cima da rampa para cegar quem marca o pilar.",
-          "Entrem todos juntos limpando o canto direito."
-        ]
-      },
-      {
-        "name": "Split B pela Caverna (Cave)",
-        "type": "Split",
-        "meta": "Pressiona Dois Lados",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "cave",
-              "bombb"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "rampab",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "ct"
-          },
-          {
-            "t": "M",
-            "c": "cave"
-          }
-        ],
-        "steps": [
-          "Dominem o Meio e tomem a Caverna/Jaguar em dupla.",
-          "Grupo da Rampa espera o tiro da Caverna para entrar junto."
-        ]
-      },
-      {
-        "name": "Rush B Rampa (HE + Flash)",
-        "type": "Contact",
-        "meta": "Quebra Setup Inicial",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "rampab",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "rampab"
-          },
-          {
-            "t": "M",
-            "c": "bombb"
-          }
-        ],
-        "steps": [
-          "Corram rápido para a Rampa B ignorando o Meio.",
-          "Foco total em trocar tiro perto do pilar e plantar rápido."
-        ]
-      },
-      {
-        "name": "Fake A + Ataque B",
-        "type": "Fake",
-        "meta": "Engana CT",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "maina"
-            ],
-            "fake": true
-          },
-          {
-            "p": [
-              "tr",
-              "rampab",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "S",
-            "c": "donut"
-          },
-          {
-            "t": "S",
-            "c": "cave"
-          }
-        ],
-        "steps": [
-          "Joguem smoke e flash no Main A com 1 jogador.",
-          "Os outros 4 atacam a Rampa B segundos depois."
-        ]
-      },
-      {
-        "name": "Default Controle Caverna",
-        "type": "Default",
-        "meta": "Drena Utilitária",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "cave"
-            ],
-            "fake": false
-          },
-          {
-            "p": [
-              "tr",
-              "rampab"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "M",
-            "c": "cave"
-          }
-        ],
-        "steps": [
-          "Forcem a defesa do B a gastar todas as molotovs cedo.",
-          "Ataquem com 0:35 no relógio."
-        ]
-      },
-      {
-        "name": "Contato Silencioso Cave",
-        "type": "Contact",
-        "meta": "Surpresa Silenciosa",
-        "routes": [
-          {
-            "p": [
-              "tr",
-              "meio",
-              "cave",
-              "bombb"
-            ],
-            "fake": false
-          }
-        ],
-        "utils": [
-          {
-            "t": "F",
-            "c": "bombb"
-          }
-        ],
-        "steps": [
-          "Sem utilitária na rampa: subam no Shift pela Caverna e entrem juntos."
-        ]
-      }
-    ]
-  }
+  sites: {
+    A: [[271,241],[348,241],[348,292],[271,292]],
+    B: [[720,392],[785,392],[803,402],[811,420],[803,438],[785,448],[720,448]],
+  },
+  spawns: {
+    TR: [[446,838],[546,838],[546,930],[515,935],[515,925],[464,925],[446,913]],
+    CT: [[462,80],[575,80],[575,227],[462,227]],
+  },
+  tactics: [
+    // Ataque (TR)
+    ...tactics("TR", [
+      ["A", "Default", "Default Controle de Meio", "Centro primeiro", "tr>meio ; tr>maina ; ~tr>rampab", "S@topo M@donut", [
+        "Briguem pelo Meio com 3 jogadores com smoke no Topo Meio e molotov no Donut.",
+        "Com o Meio dominado, vocês controlam tanto o Donut (A) quanto a Caverna (B).",
+      ]],
+      ["A", "Execute", "Execute A Padrão (Main)", "2 smokes e entrada junta", "tr>maina>bomba", "S@ct S@donut F@maina", [
+        "Smokes no CT e no Donut saindo da entrada do Main A.",
+        "Pop-flash alta por cima da parede do Main.",
+        "Entry limpa o fundo/canto escuro e planta protegido.",
+      ]],
+      ["A", "Split", "Split A pelo Donut", "Quebra defesa de A", "tr>meio>donut>bomba ; tr>maina>bomba", "S@ct M@donut F@donut", [
+        "Tomem o Meio e avancem pelo Donut com molotov e flash.",
+        "Grupo do Main aguarda o contato para sair junto.",
+      ]],
+      ["A", "Fake", "Fake B + Explosão A", "Puxa rotação", "~tr>rampab>bombb ; tr>maina>bomba", "S@cave F@rampab S@ct", [
+        "1 jogador faz barulho com utilitária na Rampa B.",
+        "O time aguarda calado no Main A e explode após a rotação.",
+      ]],
+      ["A", "Contact", "Contato Silencioso Main A", "Surpresa sem som", "tr>maina>bomba", "F@bomba", [
+        "Andem no Shift até a boca do Main A e abram rápido sem smoke antes.",
+        "Ideal contra adversários que dependem de utilitária reativa.",
+      ]],
+      ["A", "Split", "Pressão CT pelo Meio", "Corta retake", "tr>meio>ct>bomba ; tr>maina>bomba", "S@donut F@ct", [
+        "Avancem pelo Meio em direção ao CT enquanto 2 pressionam o Main.",
+        "Peguem os defensores do A presos dentro do site.",
+      ]],
+      ["B", "Execute", "Execute B Padrão (Rampa)", "Smokes e entrada junta", "tr>rampab>bombb", "S@cave S@beco F@rampab", [
+        "Smokes na Caverna e no Beco do CT.",
+        "Flash por cima da rampa para cegar quem marca o pilar.",
+        "Entrem todos juntos limpando o canto direito.",
+      ]],
+      ["B", "Split", "Split B pela Caverna", "Pressiona dois lados", "tr>meio>cave>bombb ; tr>rampab>bombb", "S@ct M@cave", [
+        "Dominem o Meio e tomem a Caverna em dupla.",
+        "Grupo da Rampa espera o tiro da Caverna para entrar junto.",
+      ]],
+      ["B", "Contact", "Rush B Rampa (HE + Flash)", "Quebra setup inicial", "tr>rampab>bombb", "H@bombb F@rampab", [
+        "Corram rápido para a Rampa B ignorando o Meio.",
+        "Foco total em trocar tiro perto do pilar e plantar rápido.",
+      ]],
+      ["B", "Fake", "Fake A + Ataque B", "Engana CT", "~tr>maina ; tr>rampab>bombb", "S@maina F@maina S@cave", [
+        "Joguem smoke e flash no Main A com 1 jogador.",
+        "Os outros 4 atacam a Rampa B segundos depois.",
+      ]],
+      ["B", "Default", "Default Controle Caverna", "Drena utilitária", "tr>meio>cave ; tr>rampab", "M@cave", [
+        "Forcem a defesa do B a gastar todas as molotovs cedo.",
+        "Ataquem com 0:35 no relógio.",
+      ]],
+      ["B", "Contact", "Contato Silencioso na Caverna", "Surpresa silenciosa", "tr>meio>cave>bombb", "F@bombb", [
+        "Sem utilitária na rampa: subam no Shift pela Caverna e entrem juntos.",
+      ]],
+    ]),
+    // Defesa (CT)
+    ...tactics("CT", [
+      ["A", "Setup", "Bomb A + Donut", "2 no A, 1 no Donut", "ct>bomba ; ct>topo>donut", "M@maina S@maina", [
+        "Donut cobre o Meio e corta a subida para o A.",
+        "Molotov no Main A logo que ouvir passos.",
+        "Se o Donut cair, o bomb recua para o Templo.",
+      ]],
+      ["B", "Setup", "Caverna + Fundo B", "Cruzado no B", "ct>beco>fundob ; ct>beco>bombb>cave", "M@rampab S@rampab", [
+        "Caverna segura o Meio e o Fundo B segura a Rampa.",
+        "Smoke na Rampa B atrasa a execução em até 18 segundos.",
+        "Quem está na Caverna nunca abre sem flash.",
+      ]],
+      ["A", "Agressão", "Meio com HE dupla", "Ganha o centro", "ct>topo>meio", "H@meio H@meio F@meio", [
+        "Duas HE no Meio nos primeiros segundos.",
+        "Dupla desce com flash e limpa os cantos.",
+        "Com o Meio na mão, avisem Donut e Caverna para avançar a mira.",
+      ]],
+      ["B", "Retake", "Retomada B pelo Beco", "Fundo + Caverna", "ct>beco>bombb ; ct>topo>meio>cave>bombb", "F@bombb M@rampab", [
+        "Grupo principal vem pelo Beco e um fecha pela Caverna.",
+        "Molotov na Rampa B corta a fuga e a troca.",
+        "O pilar esconde um jogador: limpem os dois lados.",
+      ]],
+      ["A", "Retake", "Retomada A por Templo e CT", "Dupla entrada", "ct>templo>bomba ; ct>bomba", "S@donut F@bomba M@fundoa", [
+        "Smoke no Donut evita tiro pelas costas.",
+        "Molotov no Fundo A tira o pós-plant mais forte.",
+        "Entrem juntos por Templo e CT.",
+      ]],
+    ]),
+  ],
 };

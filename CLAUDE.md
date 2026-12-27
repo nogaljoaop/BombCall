@@ -1,8 +1,8 @@
 # BombCall
 
 App de estudo de CS2 (mapas, estratégias e registro de rounds). O app legado é o arquivo
-`BombCall CS2 - Pro Edition.html`, mantido só como referência. A migração para Vite + React está em
-`specs/001-migrate-vite-react/`; o código novo fica em `frontend/`.
+`BombCall CS2 - Pro Edition.html`: era só um rascunho, não copie o visual nem o comportamento dele.
+O código fica em `frontend/`; a feature atual é `specs/002-novo-visual/`.
 
 ## Fonte de verdade
 
