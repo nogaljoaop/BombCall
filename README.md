@@ -48,5 +48,5 @@ Feito com React, TypeScript e Vite. Testes, estrutura do código e como editar m
 
 ## Direitos
 
-Código proprietário, todos os direitos reservados. BombCall é um projeto de fã, sem vínculo com a Valve.
+Todos os direitos reservados. BombCall é um projeto de fã, sem vínculo com a Valve.
 Counter-Strike é marca da Valve Corporation.
