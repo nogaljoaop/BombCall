@@ -60,3 +60,12 @@ describe("storage: dados corrompidos e gravação (revisão da fase 5)", () => {
     expect(loadState()).toEqual({ map: "Mirage", history: { Nuke: [{ e: {}, d: {} }] } });
   });
 });
+
+describe("storage: rounds inválidos (T047)", () => {
+  it("descarta rounds fora do formato do contrato e mantém os válidos", () => {
+    const valid = { e: { bombb: 2 }, d: {} };
+    const invalid = [null, 7, "x", [], { e: null }, { e: [] }, { d: "abc" }, { e: { bombb: -1 } }, { d: { bombb: "1" } }, { e: { bombb: 1.5 } }];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ map: "Mirage", history: { Mirage: [...invalid, valid] } }));
+    expect(loadState().history.Mirage).toEqual([valid]);
+  });
+});

@@ -222,3 +222,10 @@ Task: "Criar frontend/src/components/InsightCard.tsx e Toast.tsx"
 - Fora de escopo (features separadas): backend Rust + Postgres, PWA, estratégias de CT, correção dos mapas, estatísticas, limite de 5 mortos por time, inglês e acessibilidade completa dos callouts em SVG
 - O arquivo legado não é alterado
 - Fazer commit a cada tarefa ou grupo lógico; a spec permite commits diretos na `main`
+
+---
+
+## Phase 8: Convergence
+
+- [x] T047 Fazer `frontend/src/lib/storage.ts` descartar entradas de round inválidas (`null`, não objeto, ou `e`/`d` fora do formato de `contracts/local-storage.schema.json`) para o app abrir sem erro, mantendo os rounds válidos, com teste em `frontend/tests/unit/storage.test.ts` per Edge Case "Dados salvos corrompidos" (partial)
+- [x] T048 Estender `frontend/scripts/capture-legacy-baseline.mjs` e `frontend/tests/e2e/visual.spec.ts` para comparar também a interface fora do SVG (tela inicial com slideshow parado, cabeçalho, seletor, abas, legenda, lista, detalhe e painel de Fim do Round) com o legado, e corrigir as diferenças apontadas per FR-009 (partial)

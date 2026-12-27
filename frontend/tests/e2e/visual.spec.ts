@@ -1,6 +1,7 @@
 // T040: compara o mapa tático (cada mapa x aba) com as capturas do HTML legado em baseline/.
 // As capturas foram geradas por scripts/capture-legacy-baseline.mjs (legado + internet).
 import { test, expect } from "@playwright/test";
+import { UI_STATES, UI_VIEWPORT, freezeTimers } from "./ui-states";
 
 const MAPS = ["Mirage", "Inferno", "Dust II", "Nuke", "Ancient", "Anubis", "Cache"];
 const TABS: [string, string][] = [["A", "Bomb A"], ["B", "Bomb B"], ["E", "Fim do Round"]];
@@ -21,3 +22,24 @@ for (const map of MAPS) {
     }
   });
 }
+
+// T048: interface fora do SVG (tela inicial, cabeçalho, listas, painéis e toast) contra o legado.
+test.describe("interface", () => {
+  test.use({ viewport: UI_VIEWPORT });
+
+  test("visual igual ao legado: telas e painéis", async ({ page }) => {
+    await freezeTimers(page);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    for (const [name, step] of UI_STATES) {
+      await step(page);
+      await page.mouse.move(0, 0); // sem hover na captura
+      await expect.soft(page).toHaveScreenshot(`ui-${name}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        maxDiffPixels: 0, // mesmo motor e mesma fonte: a diferença real para o legado é zero
+        threshold: 0, // nem variação leve de cor passa
+      });
+    }
+  });
+});

@@ -80,12 +80,15 @@ O navegador separa o `localStorage` por origem, então o histórico do HTML lega
 3. Recarregue a página. A chave e o formato são os mesmos
    (`specs/001-migrate-vite-react/contracts/local-storage.schema.json`).
 
-## Resultado da validação (T045/T046, 2026-12-18)
+## Resultado da validação (T045 a T048, atualizado em 2026-12-27)
 
-- `npm test`: 82 testes passando (10 arquivos).
+- `npm test`: 83 testes passando (10 arquivos).
 - `npm run build`: sem erros de tipo; `dist/` com 302.139 bytes (~295 KiB) de gzip somando todos os arquivos (meta < 500 KB, incluindo a fonte, só subconjunto latin) e nenhuma referência a domínios externos (só URIs de namespace XML/SVG e uma string de erro do React).
-- `npm run test:e2e` (Firefox): 11 testes passando — rede online e offline, fluxo completo,
+- `npm run test:e2e` (Firefox): 12 testes passando — rede online e offline, fluxo completo,
   desempenho (< 100 ms) e visual dos 7 mapas × 3 abas contra o legado.
 - Visual: tolerância de 0,2% dos pixels, bem abaixo da diferença entre abas do próprio legado (≥ 1,3%), então o teste detecta rotas/utilitários ausentes ou aba errada. Capturas geradas por `capture-legacy-baseline.mjs`, nunca com `--update-snapshots`.
 - Desempenho: o teste confere que a seleção mudou (`aria-pressed`) antes de aceitar a medida.
-- SC-001 a SC-006 atendidos; nenhuma divergência restante.
+- SC-001 a SC-006 atendidos.
+- Fase 8 (convergência): rounds corrompidos são descartados na leitura, e o teste visual também compara
+  a interface inteira (tela inicial e playbook no Mirage, 6 estados) com o legado, com tolerância de zero
+  pixel e de cor (`maxDiffPixels: 0`, `threshold: 0`): nenhuma diferença. Conferido que remover só o texto "rds" faz o teste falhar.

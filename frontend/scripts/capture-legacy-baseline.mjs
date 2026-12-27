@@ -1,10 +1,11 @@
-// Uso único (T040): gera as capturas de referência a partir do HTML legado.
+// Uso único (T040 e T048): gera as capturas de referência a partir do HTML legado.
 // O legado carrega Tailwind e a fonte por CDN, então este script PRECISA de internet.
-// Saída: tests/e2e/baseline/<Mapa>-<aba>.png (versionadas; o teste visual não usa rede).
+// Saída: tests/e2e/baseline/<Mapa>-<aba>.png (mapa tático) e ui-<estado>.png (interface inteira) (versionadas; o teste visual não usa rede).
 // Rodar: node scripts/capture-legacy-baseline.mjs
 import { firefox } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { UI_STATES, UI_VIEWPORT, freezeTimers } from "../tests/e2e/ui-states.ts";
 
 const LEGACY = resolve(import.meta.dirname, "../../BombCall CS2 - Pro Edition.html");
 const OUT = resolve(import.meta.dirname, "../tests/e2e/baseline");
@@ -31,6 +32,16 @@ for (const map of MAPS) {
       animations: "disabled",
     });
   }
+}
+// Interface inteira (T048): contexto novo, sem histórico, com o slideshow parado.
+const ui = await browser.newPage({ viewport: UI_VIEWPORT });
+await freezeTimers(ui);
+await ui.goto(pathToFileURL(LEGACY).href, { waitUntil: "networkidle" });
+await ui.evaluate(() => document.fonts.ready);
+for (const [name, step] of UI_STATES) {
+  await step(ui);
+  await ui.mouse.move(0, 0); // sem hover na captura
+  await ui.screenshot({ path: `${OUT}/ui-${name}.png`, fullPage: true, animations: "disabled" });
 }
 await browser.close();
 console.log("Capturas geradas em", OUT);
