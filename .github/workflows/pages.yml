@@ -1,11 +1,12 @@
 # Testa e publica o frontend no GitHub Pages (constitution 1.3.0).
-# Requer Settings → Pages → Source = "GitHub Actions".
+# Roda em todo envio, mesmo sem mudança no app: se a opção Settings → Pages → Source estiver em
+# "Deploy from a branch", o GitHub publica o README, e esta publicação, mais demorada, repõe o app.
+# O certo é deixar Source = "GitHub Actions".
 name: Pages
 
 on:
   push:
     branches: [master]
-    paths: ["frontend/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
